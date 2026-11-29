@@ -229,12 +229,13 @@
       font-weight: 700;
     }
 
-    .rate-box input[type="number"] {
-      width: 105px;
+    .rate-box input[type="text"] {
+      width: 112px;
       padding: 4px 6px;
       border: 1px solid var(--border);
       border-radius: 7px;
       font-weight: 700;
+      background: #fff;
     }
 
     .rate-box input[type="date"] {
@@ -542,11 +543,11 @@
       <div class="controls">
         <div class="rate-box">
           <label for="tasa">Tasa BCV:</label>
-          <input type="number" id="tasa" step="0.0001" min="0.0001" value="48.50" />
+          <input type="text" inputmode="decimal" id="tasa" value="928.5454" />
           <label for="tasa-fecha">Fecha:</label>
           <input type="date" id="tasa-fecha" />
-          <button type="button" class="btn btn-primary" id="btn-actualizar-tasa" title="Aplicar tasa y fecha y recalcular Bs.">Actualizar</button>
-          <button type="button" class="btn btn-secondary" id="btn-bcv" title="Consultar tasa oficial en línea">🔄</button>
+          <button type="button" class="btn btn-primary" id="btn-actualizar-tasa" title="Guardar tasa y fecha y recalcular Bs.">Actualizar</button>
+          <button type="button" class="btn btn-secondary" id="btn-bcv" title="Consultar última tasa BCV publicada">🔄 BCV</button>
         </div>
         <button type="button" class="btn btn-primary" id="btn-exportar-excel">Exportar Excel</button>
         <button type="button" class="btn btn-secondary" id="btn-respaldar">Respaldar</button>
@@ -825,6 +826,34 @@
       return `${y}-${m}-${day}`;
     }
 
+    function parsearTasa(valor) {
+      if (typeof valor === "number") return Number.isFinite(valor) && valor > 0 ? valor : 0;
+      const limpio = String(valor ?? "")
+        .trim()
+        .replace(/\s+/g, "")
+        .replace(/,/g, ".");
+      const num = Number(limpio);
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function parsearFechaTextoEspanol(texto) {
+      const str = String(texto ?? "").trim();
+      const iso = str.match(/(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
+
+      const meses = {
+        enero: "01", febrero: "02", marzo: "03", abril: "04",
+        mayo: "05", junio: "06", julio: "07", agosto: "08",
+        septiembre: "09", setiembre: "09", octubre: "10", noviembre: "11", diciembre: "12"
+      };
+      const m = str.toLowerCase().match(/(\d{1,2})\s+(?:de\s+)?([a-zñ]+)\s+(?:de\s+)?(\d{4})/);
+      if (m && meses[m[2]]) {
+        const dia = String(m[1]).padStart(2, "0");
+        return `${m[3]}-${meses[m[2]]}-${dia}`;
+      }
+      return "";
+    }
+
     function formatearFechaCorta(isoDate) {
       if (!isoDate) return "—";
       const [y, m, d] = String(isoDate).split("-").map(Number);
@@ -834,8 +863,8 @@
     }
 
     const VACIO = {
-      tasa: 48.5,
-      tasaFecha: fechaHoyIso(),
+      tasa: 928.5454,
+      tasaFecha: "2026-11-30",
       inventario: [],
       recetas: [],
       ventas: []
@@ -871,9 +900,10 @@
             };
           })
         : [];
+      const tasaParsed = parsearTasa(rawObj.tasa);
       return {
-        tasa: Number(rawObj.tasa) > 0 ? Number(rawObj.tasa) : 48.5,
-        tasaFecha: rawObj.tasaFecha || fechaHoyIso(),
+        tasa: tasaParsed > 0 ? tasaParsed : 928.5454,
+        tasaFecha: rawObj.tasaFecha || "2026-11-30",
         inventario: inv,
         recetas: recs,
         ventas: vtas
@@ -927,7 +957,6 @@
       }
     }
 
-    // Mantiene precios fijos en $ y calcula su equivalente en Bs. con la tasa vigente
     function usd(n) {
       return "$" + Number(n || 0).toFixed(2);
     }
@@ -980,7 +1009,7 @@
     }
 
     function aplicarTasaYFechaActual() {
-      const tasaInp = Number(document.getElementById("tasa").value);
+      const tasaInp = parsearTasa(document.getElementById("tasa").value);
       const fechaInp = document.getElementById("tasa-fecha").value;
       if (!(tasaInp > 0)) return false;
 
@@ -989,6 +1018,48 @@
       guardar();
       render();
       return true;
+    }
+
+    // Consulta múltiples fuentes BCV (priorizando las que exponen Fecha Valor publicada)
+    async function consultarTasaBCV() {
+      const fuentes = [
+        async () => {
+          const res = await fetch("https://datos.cromstudio.com.ve/tasa", { cache: "no-store" });
+          const data = await res.json();
+          const tasa = parsearTasa(data?.tasas?.USD);
+          const fecha = parsearFechaTextoEspanol(data?.fecha_valor);
+          return tasa > 0 ? { tasa, fecha } : null;
+        },
+        async () => {
+          const res = await fetch("https://rates.dolarvzla.com/bcv/current.json", { cache: "no-store" });
+          const data = await res.json();
+          const tasa = parsearTasa(data?.current?.usd);
+          const fecha = parsearFechaTextoEspanol(data?.current?.date);
+          return tasa > 0 ? { tasa, fecha } : null;
+        },
+        async () => {
+          const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", { cache: "no-store" });
+          const data = await res.json();
+          const tasa = parsearTasa(data?.promedio);
+          const fecha = parsearFechaTextoEspanol(data?.fechaActualizacion);
+          return tasa > 0 ? { tasa, fecha } : null;
+        }
+      ];
+
+      let mejor = null;
+      for (const consultar of fuentes) {
+        try {
+          const r = await consultar();
+          if (r && r.tasa > 0) {
+            if (!mejor) {
+              mejor = r;
+            } else if (r.fecha && (!mejor.fecha || r.fecha > mejor.fecha)) {
+              mejor = r;
+            }
+          }
+        } catch (e) {}
+      }
+      return mejor;
     }
 
     function resetVentaForm() {
@@ -1088,8 +1159,14 @@
     }
 
     function render() {
-      document.getElementById("tasa").value = db.tasa;
-      document.getElementById("tasa-fecha").value = db.tasaFecha || fechaHoyIso();
+      const tasaEl = document.getElementById("tasa");
+      if (tasaEl && document.activeElement !== tasaEl) {
+        tasaEl.value = db.tasa;
+      }
+      const fechaEl = document.getElementById("tasa-fecha");
+      if (fechaEl && document.activeElement !== fechaEl) {
+        fechaEl.value = db.tasaFecha || "2026-11-30";
+      }
       const badgeFecha = document.getElementById("rate-date-badge");
       if (badgeFecha) {
         badgeFecha.textContent = `📅 Fecha tasa: ${formatearFechaCorta(db.tasaFecha)}`;
@@ -1739,9 +1816,13 @@
       }
     };
 
-    document.getElementById("tasa").oninput = (e) => {
-      const v = Number(e.target.value);
-      if (v > 0) { db.tasa = v; guardar(); render(); }
+    document.getElementById("tasa").onchange = (e) => {
+      const v = parsearTasa(e.target.value);
+      if (v > 0) {
+        db.tasa = v;
+        guardar();
+        render();
+      }
     };
 
     document.getElementById("tasa-fecha").onchange = (e) => {
@@ -1753,19 +1834,25 @@
     };
 
     document.getElementById("btn-bcv").onclick = async () => {
+      const btn = document.getElementById("btn-bcv");
+      const textoPrevio = btn.textContent;
+      btn.textContent = "⏳";
+      btn.disabled = true;
       try {
-        const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
-        const data = await res.json();
-        if (data?.promedio > 0) {
-          db.tasa = Number(data.promedio);
-          if (data?.fechaActualizacion) {
-            const isoMatch = String(data.fechaActualizacion).match(/^\d{4}-\d{2}-\d{2}/);
-            if (isoMatch) db.tasaFecha = isoMatch[0];
-          }
+        const res = await consultarTasaBCV();
+        if (res && res.tasa > 0) {
+          db.tasa = res.tasa;
+          if (res.fecha) db.tasaFecha = res.fecha;
           guardar();
           render();
+          alert(`Tasa BCV cargada: ${db.tasa} Bs./$ (${formatearFechaCorta(db.tasaFecha)}).`);
+        } else {
+          alert("No se pudo obtener la tasa BCV en este momento. Puedes escribirla manualmente y pulsar Actualizar.");
         }
-      } catch (e) {}
+      } finally {
+        btn.textContent = textoPrevio;
+        btn.disabled = false;
+      }
     };
 
     document.getElementById("v-prod").onchange = sincronizarPrecioVentaConReceta;
