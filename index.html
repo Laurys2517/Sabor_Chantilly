@@ -31,6 +31,95 @@
       color: var(--ink);
     }
 
+    /* PANTALLA DE ACCESO */
+    #auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: radial-gradient(circle at top, #ffe4ee 0%, #f8d4e2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 16px 38px rgba(43, 29, 25, 0.14);
+      text-align: center;
+    }
+
+    .auth-logo {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #141214;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+
+    .auth-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -384,18 +473,35 @@
   </style>
 </head>
 <body>
+  <!-- PANTALLA DE CLAVE -->
+  <div id="auth-overlay">
+    <form class="auth-card" id="auth-form">
+      <div class="auth-logo">
+        <img src="SABOR CHANTILLY.png" alt="Logo Sabor Chantilly" onerror="this.style.display='none';" />
+      </div>
+      <h2>Sabor Chantilly</h2>
+      <p>Ingresa la clave de acceso para gestionar el negocio.</p>
+      <input type="password" id="auth-input" placeholder="Clave de acceso" autocomplete="current-password" required />
+      <div class="auth-error" id="auth-error"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+    </form>
+  </div>
+
   <header>
     <div class="header-inner">
       <div class="brand">
         <div class="logo-circle" id="logo-box">
           <img
-            src="Sabor chantilly.png"
+            src="SABOR CHANTILLY.png"
             alt="Logo Sabor Chantilly"
             onerror="document.getElementById('logo-box').classList.add('missing'); this.style.display='none';"
           />
           <span class="logo-txt">Sabor<br/>Chantilly</span>
         </div>
-        <h1>Sabor Chantilly</h1>
+        <div>
+          <h1>Sabor Chantilly</h1>
+          <span class="sync-pill" id="sync-status">🔄 Conectando...</span>
+        </div>
       </div>
 
       <div class="controls">
@@ -408,6 +514,7 @@
         <button type="button" class="btn btn-secondary" id="btn-respaldar">Respaldar</button>
         <button type="button" class="btn btn-secondary" id="btn-restaurar">Restaurar</button>
         <input type="file" id="input-restaurar" accept=".json" style="display:none;" />
+        <button type="button" class="btn btn-secondary" id="btn-bloquear">Bloquear</button>
         <button type="button" class="btn btn-danger" id="btn-limpiar">Borrar todo</button>
       </div>
     </div>
@@ -641,7 +748,12 @@
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const ACCESS_KEY = "Amor2021";
+    const AUTH_SESSION_KEY = "sabor_chantilly_auth_ok";
     const KEY = "sabor_chantilly_datos";
     const LEGACY_KEYS = [
       "sabor_chantilly_v7",
@@ -653,6 +765,21 @@
       "sabor_chantilly_app_v1"
     ];
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyBMXekc7bqAfr_8oxVheY2lzWji-JY_IgU",
+      authDomain: "sabor-chantilly.firebaseapp.com",
+      databaseURL: "https://sabor-chantilly-default-rtdb.firebaseio.com",
+      projectId: "sabor-chantilly",
+      storageBucket: "sabor-chantilly.firebasestorage.app",
+      messagingSenderId: "777855737087",
+      appId: "1:777855737087:web:fccce5a2cc227ab73240ca",
+      measurementId: "G-S2SFJJ7MQB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+    const dbRef = ref(rtdb, "sabor_chantilly/app_data");
+
     const VACIO = {
       tasa: 48.5,
       inventario: [],
@@ -661,6 +788,9 @@
     };
 
     function normalizarDatos(rawObj) {
+      if (!rawObj || typeof rawObj !== "object") {
+        return JSON.parse(JSON.stringify(VACIO));
+      }
       const inv = Array.isArray(rawObj.inventario) ? rawObj.inventario : [];
       const recs = Array.isArray(rawObj.recetas)
         ? rawObj.recetas.map((r) => ({
@@ -719,9 +849,27 @@
     let filtroVenta = "todas";
     let modoStat = "semana";
     let consultaCliente = "";
+    let aplicandoRemoto = false;
+    let firebaseInicializado = false;
 
-    function guardar() {
+    function actualizarEstadoSync(texto, color = "var(--muted)") {
+      const el = document.getElementById("sync-status");
+      if (el) {
+        el.textContent = texto;
+        el.style.color = color;
+      }
+    }
+
+    async function guardar(forzarSubida = false) {
       localStorage.setItem(KEY, JSON.stringify(db));
+      if (aplicandoRemoto && !forzarSubida) return;
+      try {
+        actualizarEstadoSync("☁️ Guardando...", "var(--warn)");
+        await set(dbRef, normalizarDatos(db));
+        actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+      } catch (e) {
+        actualizarEstadoSync("🟠 Solo local (sin conexión)", "var(--warn)");
+      }
     }
 
     function usd(n) {
@@ -788,7 +936,7 @@
       sincronizarPrecioVentaConReceta();
     }
 
-    function editarVenta(id) {
+    window.editarVenta = function(id) {
       const v = db.ventas.find((x) => x.id === id);
       if (!v) return;
 
@@ -825,7 +973,7 @@
       document.getElementById("v-cancel-btn").style.display = "inline-block";
       actualizarVistaPreviaVenta();
       document.getElementById("v-cliente").focus();
-    }
+    };
 
     function renderCartaPresentacion() {
       const recQuesillo = db.recetas.find((r) => normalizarCliente(r.nombre).includes("quesillo"));
@@ -1087,7 +1235,7 @@
         : `<tr><td colspan="5" style="color:var(--muted);">No hay clientes con deuda acumulada.</td></tr>`;
     }
 
-    function abonarCliente(claveEncoded) {
+    window.abonarCliente = function(claveEncoded) {
       const clave = decodeURIComponent(claveEncoded);
       const pendientes = db.ventas
         .filter((v) => normalizarCliente(v.cliente) === clave && Number(v.total) - Number(v.abonado) > 0.009)
@@ -1113,9 +1261,9 @@
 
       guardar();
       render();
-    }
+    };
 
-    function saldarCliente(claveEncoded) {
+    window.saldarCliente = function(claveEncoded) {
       const clave = decodeURIComponent(claveEncoded);
       const pendientes = db.ventas.filter((v) => normalizarCliente(v.cliente) === clave);
       if (!pendientes.length) return;
@@ -1126,7 +1274,7 @@
       });
       guardar();
       render();
-    }
+    };
 
     function renderVentas() {
       const term = normalizarCliente(consultaCliente);
@@ -1167,7 +1315,7 @@
         : `<tr><td colspan="8" style="color:var(--muted);">No hay ventas aquí.</td></tr>`;
     }
 
-    function abonar(id) {
+    window.abonar = function(id) {
       const v = db.ventas.find((x) => x.id === id);
       if (!v) return;
       const saldo = Number(v.total) - Number(v.abonado);
@@ -1179,22 +1327,22 @@
         guardar();
         render();
       }
-    }
+    };
 
-    function pagar(id) {
+    window.pagar = function(id) {
       const v = db.ventas.find((x) => x.id === id);
       if (!v) return;
       v.abonado = Number(v.total);
       guardar();
       render();
-    }
+    };
 
-    function delVenta(id) {
+    window.delVenta = function(id) {
       if (document.getElementById("v-edit-id").value === id) resetVentaForm();
       db.ventas = db.ventas.filter((x) => x.id !== id);
       guardar();
       render();
-    }
+    };
 
     function addIngRow(selectedId = "", qty = 1) {
       const box = document.getElementById("r-ings");
@@ -1221,7 +1369,7 @@
       addIngRow();
     }
 
-    function editarRec(id) {
+    window.editarRec = function(id) {
       const rec = db.recetas.find((x) => x.id === id);
       if (!rec) return;
       document.getElementById("r-edit-id").value = rec.id;
@@ -1238,7 +1386,7 @@
       document.getElementById("r-submit-btn").textContent = "Actualizar Receta";
       document.getElementById("r-cancel-btn").style.display = "inline-block";
       document.getElementById("r-nombre").focus();
-    }
+    };
 
     function renderRecetas() {
       document.getElementById("recetas-body").innerHTML = db.recetas.length
@@ -1263,12 +1411,12 @@
         : `<tr><td colspan="8" style="color:var(--muted);">Sin recetas.</td></tr>`;
     }
 
-    function delRec(id) {
+    window.delRec = function(id) {
       if (document.getElementById("r-edit-id").value === id) resetRecForm();
       db.recetas = db.recetas.filter((x) => x.id !== id);
       guardar();
       render();
-    }
+    };
 
     function resetInvForm() {
       document.getElementById("i-edit-id").value = "";
@@ -1281,7 +1429,7 @@
       document.getElementById("i-costo-pres").value = 3.0;
     }
 
-    function editarInv(id) {
+    window.editarInv = function(id) {
       const item = db.inventario.find((x) => x.id === id);
       if (!item) return;
       document.getElementById("i-edit-id").value = item.id;
@@ -1294,7 +1442,7 @@
       document.getElementById("i-submit-btn").textContent = "Actualizar Insumo";
       document.getElementById("i-cancel-btn").style.display = "inline-block";
       document.getElementById("i-nombre").focus();
-    }
+    };
 
     function renderInventario() {
       document.getElementById("inv-body").innerHTML = db.inventario.length
@@ -1316,12 +1464,12 @@
         : `<tr><td colspan="5" style="color:var(--muted);">Sin insumos.</td></tr>`;
     }
 
-    function delInv(id) {
+    window.delInv = function(id) {
       if (document.getElementById("i-edit-id").value === id) resetInvForm();
       db.inventario = db.inventario.filter((x) => x.id !== id);
       guardar();
       render();
-    }
+    };
 
     function aplicarBusqueda(valor) {
       consultaCliente = valor;
@@ -1392,6 +1540,40 @@
       URL.revokeObjectURL(url);
     }
 
+    /* AUTENTICACIÓN CON CLAVE */
+    function verificarSesionInicial() {
+      const overlay = document.getElementById("auth-overlay");
+      if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
+        overlay.classList.add("hidden");
+      } else {
+        overlay.classList.remove("hidden");
+        setTimeout(() => document.getElementById("auth-input")?.focus(), 80);
+      }
+    }
+
+    document.getElementById("auth-form").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("auth-input");
+      const err = document.getElementById("auth-error");
+      if (input.value === ACCESS_KEY) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+        err.textContent = "";
+        input.value = "";
+        document.getElementById("auth-overlay").classList.add("hidden");
+      } else {
+        err.textContent = "Clave incorrecta. Intenta de nuevo.";
+        input.select();
+      }
+    };
+
+    document.getElementById("btn-bloquear").onclick = () => {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("auth-error").textContent = "";
+      document.getElementById("auth-overlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("auth-input")?.focus(), 80);
+    };
+
+    /* EVENTOS DE LA APP */
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
     document.getElementById("buscar-cliente-input").oninput = (e) => aplicarBusqueda(e.target.value);
@@ -1420,15 +1602,15 @@
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = async (ev) => {
         try {
           db = normalizarDatos(JSON.parse(ev.target.result));
-          guardar();
+          await guardar(true);
           resetVentaForm();
           resetInvForm();
           resetRecForm();
           render();
-          alert("Respaldo restaurado correctamente.");
+          alert("Respaldo restaurado y sincronizado correctamente.");
         } catch (err) {
           alert("El archivo de respaldo no es válido.");
         }
@@ -1621,6 +1803,33 @@
       render();
     };
 
+    /* ESCUCHA EN TIEMPO REAL DESDE FIREBASE */
+    onValue(
+      dbRef,
+      (snapshot) => {
+        aplicandoRemoto = true;
+        try {
+          if (snapshot.exists()) {
+            db = normalizarDatos(snapshot.val());
+            localStorage.setItem(KEY, JSON.stringify(db));
+            actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+          } else if (!firebaseInicializado) {
+            // Si la base de datos está vacía al iniciar, sube lo que ya tengas guardado localmente
+            set(dbRef, normalizarDatos(db));
+            actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+          }
+          firebaseInicializado = true;
+          render();
+        } finally {
+          aplicandoRemoto = false;
+        }
+      },
+      () => {
+        actualizarEstadoSync("🟠 Solo local (revisar reglas)", "var(--warn)");
+      }
+    );
+
+    verificarSesionInicial();
     document.getElementById("v-fecha").valueAsDate = new Date();
     addIngRow();
     render();
