@@ -1,4 +1,4 @@
-     <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -107,17 +107,38 @@
       margin-bottom: 8px;
     }
 
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .sync-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       color: var(--muted);
+    }
+
+    .rate-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff8ea;
+      border: 1px solid #f0d7a3;
+      color: #8a5a10;
     }
 
     header {
@@ -197,6 +218,7 @@
 
     .rate-box {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       background: var(--surface-soft);
@@ -207,12 +229,22 @@
       font-weight: 700;
     }
 
-    .rate-box input {
-      width: 85px;
+    .rate-box input[type="number"] {
+      width: 105px;
       padding: 4px 6px;
       border: 1px solid var(--border);
       border-radius: 7px;
       font-weight: 700;
+    }
+
+    .rate-box input[type="date"] {
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
     }
 
     .btn {
@@ -500,15 +532,21 @@
         </div>
         <div>
           <h1>Sabor Chantilly</h1>
-          <span class="sync-pill" id="sync-status">🔄 Conectando...</span>
+          <div class="header-meta">
+            <span class="sync-pill" id="sync-status">🔄 Conectando...</span>
+            <span class="rate-date-badge" id="rate-date-badge">📅 Fecha tasa: —</span>
+          </div>
         </div>
       </div>
 
       <div class="controls">
         <div class="rate-box">
           <label for="tasa">Tasa BCV:</label>
-          <input type="number" id="tasa" step="0.01" min="0.01" value="48.50" />
-          <button type="button" class="btn btn-secondary" id="btn-bcv">🔄</button>
+          <input type="number" id="tasa" step="0.0001" min="0.0001" value="48.50" />
+          <label for="tasa-fecha">Fecha:</label>
+          <input type="date" id="tasa-fecha" />
+          <button type="button" class="btn btn-primary" id="btn-actualizar-tasa" title="Aplicar tasa y fecha y recalcular Bs.">Actualizar</button>
+          <button type="button" class="btn btn-secondary" id="btn-bcv" title="Consultar tasa oficial en línea">🔄</button>
         </div>
         <button type="button" class="btn btn-primary" id="btn-exportar-excel">Exportar Excel</button>
         <button type="button" class="btn btn-secondary" id="btn-respaldar">Respaldar</button>
@@ -666,7 +704,7 @@
                 <input type="number" id="r-rend" min="1" step="1" value="1" required />
               </div>
               <div class="form-group">
-                <label for="r-precio">Precio venta ($)</label>
+                <label for="r-precio">Precio venta fijo ($)</label>
                 <input type="number" id="r-precio" step="0.01" min="0" value="2.50" required />
               </div>
             </div>
@@ -689,7 +727,7 @@
                   <th>Rinde</th>
                   <th>Costo Total</th>
                   <th>Costo Unit.</th>
-                  <th>Precio</th>
+                  <th>Precio ($)</th>
                   <th>Ganancia Unit.</th>
                   <th>Ganancia Total</th>
                   <th>Acciones</th>
@@ -724,7 +762,7 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="i-costo-pres">Costo de la presentación ($)</label>
+              <label for="i-costo-pres">Costo fijo de la presentación ($)</label>
               <input type="number" id="i-costo-pres" step="0.01" min="0" value="3.00" required />
             </div>
             <div class="btn-group-inline">
@@ -779,8 +817,25 @@
     const rtdb = getDatabase(app);
     const dbRef = ref(rtdb, "sabor_chantilly/app_data");
 
+    function fechaHoyIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatearFechaCorta(isoDate) {
+      if (!isoDate) return "—";
+      const [y, m, d] = String(isoDate).split("-").map(Number);
+      if (!y || !m || !d) return isoDate;
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("es-VE", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
     const VACIO = {
       tasa: 48.5,
+      tasaFecha: fechaHoyIso(),
       inventario: [],
       recetas: [],
       ventas: []
@@ -818,6 +873,7 @@
         : [];
       return {
         tasa: Number(rawObj.tasa) > 0 ? Number(rawObj.tasa) : 48.5,
+        tasaFecha: rawObj.tasaFecha || fechaHoyIso(),
         inventario: inv,
         recetas: recs,
         ventas: vtas
@@ -871,6 +927,7 @@
       }
     }
 
+    // Mantiene precios fijos en $ y calcula su equivalente en Bs. con la tasa vigente
     function usd(n) {
       return "$" + Number(n || 0).toFixed(2);
     }
@@ -920,6 +977,18 @@
       const precioUnit = Math.max(0, Number(document.getElementById("v-precio-unit").value || 0));
       const total = cant * precioUnit;
       document.getElementById("v-total-preview").textContent = `Total de la venta: ${usd(total)} (${bs(total)})`;
+    }
+
+    function aplicarTasaYFechaActual() {
+      const tasaInp = Number(document.getElementById("tasa").value);
+      const fechaInp = document.getElementById("tasa-fecha").value;
+      if (!(tasaInp > 0)) return false;
+
+      db.tasa = tasaInp;
+      db.tasaFecha = fechaInp || db.tasaFecha || fechaHoyIso();
+      guardar();
+      render();
+      return true;
     }
 
     function resetVentaForm() {
@@ -1020,6 +1089,12 @@
 
     function render() {
       document.getElementById("tasa").value = db.tasa;
+      document.getElementById("tasa-fecha").value = db.tasaFecha || fechaHoyIso();
+      const badgeFecha = document.getElementById("rate-date-badge");
+      if (badgeFecha) {
+        badgeFecha.textContent = `📅 Fecha tasa: ${formatearFechaCorta(db.tasaFecha)}`;
+      }
+
       const buscarInp = document.getElementById("buscar-cliente-input");
       if (buscarInp && buscarInp.value !== consultaCliente) {
         buscarInp.value = consultaCliente;
@@ -1501,7 +1576,8 @@
         "Saldo Pendiente ($)",
         "Saldo Pendiente (Bs.)",
         "Estado",
-        "Tasa BCV"
+        "Tasa BCV",
+        "Fecha Tasa"
       ];
 
       const filas = db.ventas.map((v) => {
@@ -1524,7 +1600,8 @@
           saldo.toFixed(2).replace(".", ","),
           (saldo * tasa).toFixed(2).replace(".", ","),
           estado,
-          tasa.toFixed(2).replace(".", ",")
+          tasa.toFixed(4).replace(".", ","),
+          db.tasaFecha || ""
         ].map(escaparCeldaCsv).join(";");
       });
 
@@ -1654,16 +1731,40 @@
       };
     });
 
+    document.getElementById("btn-actualizar-tasa").onclick = () => {
+      if (aplicarTasaYFechaActual()) {
+        alert(`Tasa ${db.tasa} Bs./$ y fecha ${formatearFechaCorta(db.tasaFecha)} actualizadas. Precios en $ fijos y Bs. recalculados.`);
+      } else {
+        alert("Ingresa una tasa válida mayor que 0.");
+      }
+    };
+
     document.getElementById("tasa").oninput = (e) => {
       const v = Number(e.target.value);
       if (v > 0) { db.tasa = v; guardar(); render(); }
+    };
+
+    document.getElementById("tasa-fecha").onchange = (e) => {
+      if (e.target.value) {
+        db.tasaFecha = e.target.value;
+        guardar();
+        render();
+      }
     };
 
     document.getElementById("btn-bcv").onclick = async () => {
       try {
         const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
         const data = await res.json();
-        if (data?.promedio > 0) { db.tasa = Number(data.promedio); guardar(); render(); }
+        if (data?.promedio > 0) {
+          db.tasa = Number(data.promedio);
+          if (data?.fechaActualizacion) {
+            const isoMatch = String(data.fechaActualizacion).match(/^\d{4}-\d{2}-\d{2}/);
+            if (isoMatch) db.tasaFecha = isoMatch[0];
+          }
+          guardar();
+          render();
+        }
       } catch (e) {}
     };
 
