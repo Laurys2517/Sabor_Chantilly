@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+     <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -515,7 +515,6 @@
         <button type="button" class="btn btn-secondary" id="btn-restaurar">Restaurar</button>
         <input type="file" id="input-restaurar" accept=".json" style="display:none;" />
         <button type="button" class="btn btn-secondary" id="btn-bloquear">Bloquear</button>
-        <button type="button" class="btn btn-danger" id="btn-limpiar">Borrar todo</button>
       </div>
     </div>
   </header>
@@ -1793,16 +1792,6 @@
       render();
     };
 
-    document.getElementById("btn-limpiar").onclick = () => {
-      if (!confirm("¿Borrar todo y empezar en blanco?")) return;
-      resetVentaForm();
-      resetInvForm();
-      resetRecForm();
-      db = { tasa: db.tasa || 48.5, inventario: [], recetas: [], ventas: [] };
-      guardar();
-      render();
-    };
-
     /* ESCUCHA EN TIEMPO REAL DESDE FIREBASE */
     onValue(
       dbRef,
@@ -1814,7 +1803,6 @@
             localStorage.setItem(KEY, JSON.stringify(db));
             actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
           } else if (!firebaseInicializado) {
-            // Si la base de datos está vacía al iniciar, sube lo que ya tengas guardado localmente
             set(dbRef, normalizarDatos(db));
             actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
           }
