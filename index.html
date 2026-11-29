@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabor Chantilly</title>
+  <style>
+    :root {
+      --bg: #fdebf1;
+      --surface: #ffffff;
+      --surface-soft: #fff4f8;
+      --ink: #2b1d19;
+      --muted: #6e5850;
+      --primary: #c95b83;
+      --primary-dark: #a64367;
+      --gold: #c4933f;
+      --ok: #1f8a5b;
+      --warn: #c77b16;
+      --danger: #c63d4f;
+      --border: #f3d5e0;
+      --shadow: 0 8px 24px rgba(43, 29, 25, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #fdebf1;
+      color: var(--ink);
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #141214;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 600px) {
+      .logo-circle {
+        width: 78px;
+        height: 78px;
+      }
+    }
+
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-txt {
+      display: none;
+      color: #f7b7d4;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      transform: rotate(-12deg);
+    }
+
+    .logo-circle.missing .logo-txt { display: block; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .rate-box input {
+      width: 85px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
+    .btn-ok { background: #e6f6ee; color: var(--ok); padding: 5px 9px; font-size: 12px; }
+    .btn-warn { background: #fff4e4; color: var(--warn); padding: 5px 9px; font-size: 12px; }
+    .btn-danger { background: #fdebec; color: var(--danger); padding: 5px 9px; font-size: 12px; }
+
+    .container {
+      max-width: 1200px;
+      margin: 18px auto 40px;
+      padding: 0 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-usd { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .kpi-bs { font-size: 13px; font-weight: 700; color: var(--primary-dark); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h3 { margin: 0 0 12px; font-size: 16px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .carta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .carta-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .carta-media {
+      position: relative;
+      height: 260px;
+      padding: 8px;
+      background: linear-gradient(135deg, #ffe3ec, #fff6e8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .carta-media { height: 220px; }
+    }
+
+    .carta-media img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .carta-fallback {
+      text-align: center;
+      padding: 14px;
+      color: var(--ink);
+    }
+
+    .carta-fallback strong {
+      display: block;
+      font-size: 15px;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .carta-body {
+      padding: 12px 14px;
+    }
+
+    .carta-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .carta-precio {
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .carta-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-soft); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .stat-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .stat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
+    .stat-track { height: 9px; background: #f3d5e0; border-radius: 999px; overflow: hidden; }
+    .stat-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-ok { background: #e6f6ee; color: var(--ok); }
+    .badge-warn { background: #fff4e4; color: var(--warn); }
+    .sub-bs { display: block; font-size: 11px; color: var(--muted); }
+    .ing-row { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 6px; margin-bottom: 6px; }
+    .btn-group-inline { display: flex; gap: 6px; margin-top: 8px; }
+    .acciones-venta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+    .search-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 160px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+    }
+    .cliente-resumen-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .cliente-resumen-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .helper-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-circle" id="logo-box">
+          <img
+            src="SABOR CHANTILLY.png"
+            alt="Logo Sabor Chantilly"
+            onerror="document.getElementById('logo-box').classList.add('missing'); this.style.display='none';"
+          />
+          <span class="logo-txt">Sabor<br/>Chantilly</span>
+        </div>
+        <h1>Sabor Chantilly</h1>
+      </div>
+
+      <div class="controls">
+        <div class="rate-box">
+          <label for="tasa">Tasa BCV:</label>
+          <input type="number" id="tasa" step="0.01" min="0.01" value="48.50" />
+          <button type="button" class="btn btn-secondary" id="btn-bcv">🔄</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-exportar-excel">Exportar Excel</button>
+        <button type="button" class="btn btn-secondary" id="btn-respaldar">Respaldar</button>
+        <button type="button" class="btn btn-secondary" id="btn-restaurar">Restaurar</button>
+        <input type="file" id="input-restaurar" accept=".json" style="display:none;" />
+        <button type="button" class="btn btn-danger" id="btn-limpiar">Borrar todo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="panel">Panel</button>
+      <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
+      <button type="button" class="tab" data-tab="recetas">Recetas</button>
+      <button type="button" class="tab" data-tab="inventario">Insumos</button>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin:0;">Estadísticas de Ventas</h3>
+        <div class="pills">
+          <button type="button" class="pill active" id="btn-sem">Por Semana</button>
+          <button type="button" class="pill" id="btn-mes">Por Mes</button>
+        </div>
+      </div>
+      <div id="stats-list" style="display:grid; gap:8px;"></div>
+    </div>
+
+    <!-- PANEL: CARTA DE PRESENTACIÓN -->
+    <div class="panel active" id="tab-panel">
+      <div class="card">
+        <h3>Carta de Presentación — Sabor Chantilly</h3>
+        <div class="carta-grid" id="carta-productos"></div>
+      </div>
+    </div>
+
+    <!-- VENTAS -->
+    <div class="panel" id="tab-ventas">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="venta-form-title">Registrar Venta</h3>
+          <form id="form-venta">
+            <input type="hidden" id="v-edit-id" value="" />
+            <div class="form-group">
+              <label for="v-fecha">Fecha</label>
+              <input type="date" id="v-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="v-cliente">Cliente</label>
+              <input type="text" id="v-cliente" list="clientes-sugeridos" required />
+              <datalist id="clientes-sugeridos"></datalist>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-prod">Producto</label>
+                <select id="v-prod" required></select>
+              </div>
+              <div class="form-group">
+                <label for="v-cant">Cantidad</label>
+                <input type="number" id="v-cant" min="1" step="1" value="1" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="v-precio-unit">Precio unitario cobrado ($)</label>
+              <input type="number" id="v-precio-unit" step="0.01" min="0" value="0.00" required />
+              <div class="helper-note" id="v-total-preview">Total de la venta: $0.00</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="v-estado">Estado</label>
+                <select id="v-estado">
+                  <option value="Crédito" selected>Crédito</option>
+                  <option value="Pagado">Pagado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="v-abono">Abono ($)</label>
+                <input type="number" id="v-abono" step="0.01" min="0" value="0" />
+              </div>
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="v-submit-btn">Guardar Venta</button>
+              <button type="button" class="btn btn-secondary" id="v-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Buscar Cliente y Ver Deuda Total</h3>
+            <div class="search-box">
+              <input
+                type="text"
+                id="buscar-cliente-input"
+                list="clientes-sugeridos"
+                placeholder="Escribe o elige el nombre del cliente (ej. Omar, Nelson)..."
+              />
+              <button type="button" class="btn btn-primary" id="btn-buscar-cliente">Buscar</button>
+              <button type="button" class="btn btn-secondary" id="btn-limpiar-busqueda">Limpiar</button>
+            </div>
+            <div id="busqueda-cliente-resultado"></div>
+          </div>
+
+          <div class="card">
+            <h3>Total por Cliente (Deudas Acumuladas)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Cliente</th><th>Compras Pend.</th><th>Rango de Fechas</th><th>Deuda Total</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="clientes-deudas-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Ventas y Créditos</h3>
+              <div class="pills">
+                <button type="button" class="pill active" data-f="todas">Todas</button>
+                <button type="button" class="pill" data-f="cred">Créditos</button>
+                <button type="button" class="pill" data-f="pag">Pagadas</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="ventas-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECETAS -->
+    <div class="panel" id="tab-recetas">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="rec-form-title">Nueva Receta</h3>
+          <form id="form-receta">
+            <input type="hidden" id="r-edit-id" value="" />
+            <div class="form-group">
+              <label for="r-nombre">Producto</label>
+              <input type="text" id="r-nombre" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="r-rend">Rinde (und)</label>
+                <input type="number" id="r-rend" min="1" step="1" value="1" required />
+              </div>
+              <div class="form-group">
+                <label for="r-precio">Precio venta ($)</label>
+                <input type="number" id="r-precio" step="0.01" min="0" value="2.50" required />
+              </div>
+            </div>
+            <div id="r-ings"></div>
+            <button type="button" class="btn btn-secondary" id="btn-add-ing" style="margin-bottom:10px;">+ Insumo</button>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="r-submit-btn">Guardar Receta</button>
+              <button type="button" class="btn btn-secondary" id="r-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Costos y Ganancias</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Rinde</th>
+                  <th>Costo Total</th>
+                  <th>Costo Unit.</th>
+                  <th>Precio</th>
+                  <th>Ganancia Unit.</th>
+                  <th>Ganancia Total</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="recetas-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSUMOS -->
+    <div class="panel" id="tab-inventario">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="inv-form-title">Agregar Insumo</h3>
+          <form id="form-insumo">
+            <input type="hidden" id="i-edit-id" value="" />
+            <div class="form-group">
+              <label for="i-nombre">Producto</label>
+              <input type="text" id="i-nombre" placeholder="Ej. Huevos" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="i-pres">Presentación (cant.)</label>
+                <input type="number" id="i-pres" step="1" min="1" value="30" required />
+              </div>
+              <div class="form-group">
+                <label for="i-und">Unidad</label>
+                <input type="text" id="i-und" placeholder="Ej. und, g, ml, lata" value="und" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="i-costo-pres">Costo de la presentación ($)</label>
+              <input type="number" id="i-costo-pres" step="0.01" min="0" value="3.00" required />
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="i-submit-btn">Guardar Insumo</button>
+              <button type="button" class="btn btn-secondary" id="i-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Lista de Insumos y Costo Unitario</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>Presentación</th><th>Costo Presentación</th><th>Costo Unitario</th><th>Acciones</th></tr></thead>
+              <tbody id="inv-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "sabor_chantilly_datos";
+    const LEGACY_KEYS = [
+      "sabor_chantilly_v7",
+      "sabor_chantilly_v6",
+      "sabor_chantilly_v5",
+      "sabor_chantilly_v4",
+      "sabor_chantilly_v3",
+      "sabor_chantilly_v2",
+      "sabor_chantilly_app_v1"
+    ];
+
+    const VACIO = {
+      tasa: 48.5,
+      inventario: [],
+      recetas: [],
+      ventas: []
+    };
+
+    function normalizarDatos(rawObj) {
+      const inv = Array.isArray(rawObj.inventario) ? rawObj.inventario : [];
+      const recs = Array.isArray(rawObj.recetas)
+        ? rawObj.recetas.map((r) => ({
+            ...r,
+            ings: Array.isArray(r.ings)
+              ? r.ings
+              : Array.isArray(r.ingredientes)
+              ? r.ingredientes.map((ing) => ({ id: ing.insumoId || ing.id, cant: ing.cantidad ?? ing.cant }))
+              : []
+          }))
+        : [];
+      const vtas = Array.isArray(rawObj.ventas)
+        ? rawObj.ventas.map((v) => {
+            const cant = v.cant ?? v.cantidad ?? 1;
+            const total = Number(v.total ?? 0);
+            const precioUnit = v.precioUnit !== undefined ? Number(v.precioUnit) : (cant > 0 ? total / cant : total);
+            return {
+              ...v,
+              prodId: v.prodId || v.productoId || "",
+              prodNombre: v.prodNombre || v.productoNombre || "",
+              cant,
+              precioUnit,
+              total
+            };
+          })
+        : [];
+      return {
+        tasa: Number(rawObj.tasa) > 0 ? Number(rawObj.tasa) : 48.5,
+        inventario: inv,
+        recetas: recs,
+        ventas: vtas
+      };
+    }
+
+    function cargarDatosIniciales() {
+      const actual = localStorage.getItem(KEY);
+      if (actual) {
+        try {
+          return normalizarDatos(JSON.parse(actual));
+        } catch (e) {}
+      }
+      for (const oldKey of LEGACY_KEYS) {
+        const viejo = localStorage.getItem(oldKey);
+        if (viejo) {
+          try {
+            const migrado = normalizarDatos(JSON.parse(viejo));
+            localStorage.setItem(KEY, JSON.stringify(migrado));
+            return migrado;
+          } catch (e) {}
+        }
+      }
+      return JSON.parse(JSON.stringify(VACIO));
+    }
+
+    let db = cargarDatosIniciales();
+    let filtroVenta = "todas";
+    let modoStat = "semana";
+    let consultaCliente = "";
+
+    function guardar() {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
+
+    function usd(n) {
+      return "$" + Number(n || 0).toFixed(2);
+    }
+
+    function bs(n) {
+      return "Bs. " + (Number(n || 0) * Number(db.tasa || 1)).toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function normalizarCliente(nombre) {
+      return String(nombre || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function costoReceta(r) {
+      let total = 0;
+      (r.ings || []).forEach((item) => {
+        const ins = db.inventario.find((x) => x.id === item.id);
+        if (ins) total += Number(item.cant || 0) * Number(ins.costo || 0);
+      });
+      const rend = Math.max(1, Number(r.rend || 1));
+      const unit = total / rend;
+      const precio = Number(r.precio || 0);
+      const gan = precio - unit;
+      const ganTotal = gan * rend;
+      return { total, unit, precio, gan, ganTotal };
+    }
+
+    function gananciaRealVenta(v) {
+      const cant = Number(v.cant || 0);
+      const totalReal = Number(v.total || 0);
+      const r = db.recetas.find((x) => x.id === v.prodId);
+      if (!r) return 0;
+      const costoUnit = costoReceta(r).unit;
+      return totalReal - costoUnit * cant;
+    }
+
+    function sincronizarPrecioVentaConReceta() {
+      const r = db.recetas.find((x) => x.id === document.getElementById("v-prod").value);
+      document.getElementById("v-precio-unit").value = r ? Number(r.precio || 0).toFixed(2) : "0.00";
+      actualizarVistaPreviaVenta();
+    }
+
+    function actualizarVistaPreviaVenta() {
+      const cant = Math.max(1, Math.round(Number(document.getElementById("v-cant").value || 1)));
+      const precioUnit = Math.max(0, Number(document.getElementById("v-precio-unit").value || 0));
+      const total = cant * precioUnit;
+      document.getElementById("v-total-preview").textContent = `Total de la venta: ${usd(total)} (${bs(total)})`;
+    }
+
+    function resetVentaForm() {
+      document.getElementById("v-edit-id").value = "";
+      document.getElementById("venta-form-title").textContent = "Registrar Venta";
+      document.getElementById("v-submit-btn").textContent = "Guardar Venta";
+      document.getElementById("v-cancel-btn").style.display = "none";
+      document.getElementById("form-venta").reset();
+      document.getElementById("v-fecha").valueAsDate = new Date();
+      document.getElementById("v-cant").value = 1;
+      document.getElementById("v-estado").value = "Crédito";
+      document.getElementById("v-abono").value = 0;
+      sincronizarPrecioVentaConReceta();
+    }
+
+    function editarVenta(id) {
+      const v = db.ventas.find((x) => x.id === id);
+      if (!v) return;
+
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      document.querySelector('.tab[data-tab="ventas"]').classList.add("active");
+      document.getElementById("tab-ventas").classList.add("active");
+
+      document.getElementById("v-edit-id").value = v.id;
+      document.getElementById("v-fecha").value = v.fecha || "";
+      document.getElementById("v-cliente").value = v.cliente || "";
+
+      const selProd = document.getElementById("v-prod");
+      if (v.prodId && db.recetas.some((r) => r.id === v.prodId)) {
+        selProd.value = v.prodId;
+      } else {
+        const matchByName = db.recetas.find((r) => normalizarCliente(r.nombre) === normalizarCliente(v.prodNombre));
+        if (matchByName) selProd.value = matchByName.id;
+      }
+
+      const cant = Math.max(1, Number(v.cant || 1));
+      const total = Number(v.total || 0);
+      const precioUnit = v.precioUnit !== undefined ? Number(v.precioUnit) : (cant > 0 ? total / cant : total);
+      const abonado = Number(v.abonado || 0);
+      const saldo = Math.max(0, total - abonado);
+
+      document.getElementById("v-cant").value = cant;
+      document.getElementById("v-precio-unit").value = precioUnit.toFixed(2);
+      document.getElementById("v-estado").value = saldo <= 0.009 ? "Pagado" : "Crédito";
+      document.getElementById("v-abono").value = abonado.toFixed(2);
+
+      document.getElementById("venta-form-title").textContent = "Editar Venta";
+      document.getElementById("v-submit-btn").textContent = "Actualizar Venta";
+      document.getElementById("v-cancel-btn").style.display = "inline-block";
+      actualizarVistaPreviaVenta();
+      document.getElementById("v-cliente").focus();
+    }
+
+    function renderCartaPresentacion() {
+      const recQuesillo = db.recetas.find((r) => normalizarCliente(r.nombre).includes("quesillo"));
+      const recTorta = db.recetas.find((r) => normalizarCliente(r.nombre).includes("imposible") || normalizarCliente(r.nombre).includes("torta"));
+
+      const vitrina = [
+        {
+          titulo: recQuesillo ? recQuesillo.nombre : "Quesillos en Envase de 300g",
+          precio: recQuesillo ? Number(recQuesillo.precio || 0) : 3.5,
+          imgSrc: "quesillos-250g.jpg",
+          desc: "Cremoso con baño de caramelo dorado en envase de 300g."
+        },
+        {
+          titulo: recTorta ? recTorta.nombre : "Torta Imposible por Porciones",
+          precio: recTorta ? Number(recTorta.precio || 0) : 5.0,
+          imgSrc: "torta-imposible.jpg",
+          desc: "Quesillo cremoso sobre bizcocho húmedo de chocolate en porciones."
+        }
+      ];
+
+      document.getElementById("carta-productos").innerHTML = vitrina.map((item) => `
+        <div class="carta-item">
+          <div class="carta-media">
+            <img
+              src="${item.imgSrc}"
+              alt="${item.titulo}"
+              onload="this.nextElementSibling.style.display='none';"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div class="carta-fallback">
+              <strong>${item.titulo}</strong>
+              <div style="font-size:12px;color:var(--muted);">Guarda <code>${item.imgSrc}</code> en tu carpeta para mostrar su foto aquí</div>
+            </div>
+          </div>
+          <div class="carta-body">
+            <div class="carta-title-row">
+              <strong>${item.titulo}</strong>
+              <span class="carta-precio">${usd(item.precio)} <small style="font-weight:700;">(${bs(item.precio)})</small></span>
+            </div>
+            <p class="carta-desc">${item.desc}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      document.getElementById("tasa").value = db.tasa;
+      const buscarInp = document.getElementById("buscar-cliente-input");
+      if (buscarInp && buscarInp.value !== consultaCliente) {
+        buscarInp.value = consultaCliente;
+      }
+
+      const vendido = db.ventas.reduce((s, v) => s + Number(v.total || 0), 0);
+      const cobrar = db.ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
+      const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
+
+      document.getElementById("kpis").innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">Total Vendido</div><div class="kpi-usd">${usd(vendido)}</div><div class="kpi-bs">${bs(vendido)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Por Cobrar</div><div class="kpi-usd">${usd(cobrar)}</div><div class="kpi-bs">${bs(cobrar)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(gan)}</div><div class="kpi-bs">${bs(gan)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Insumos Registrados</div><div class="kpi-usd">${db.inventario.length}</div><div class="kpi-bs">${db.recetas.length} receta(s)</div></div>
+      `;
+
+      renderSugerenciasClientes();
+      renderCartaPresentacion();
+      renderBusquedaCliente();
+      renderStats();
+      renderSelectProd();
+      renderDeudasPorCliente();
+      renderVentas();
+      renderRecetas();
+      renderInventario();
+    }
+
+    function renderSugerenciasClientes() {
+      const nombresUnicos = [];
+      const vistos = new Set();
+      db.ventas.forEach((v) => {
+        const limpio = String(v.cliente || "").trim();
+        const clave = normalizarCliente(limpio);
+        if (limpio && !vistos.has(clave)) {
+          vistos.add(clave);
+          nombresUnicos.push(limpio);
+        }
+      });
+      document.getElementById("clientes-sugeridos").innerHTML = nombresUnicos
+        .map((n) => `<option value="${n.replace(/"/g, "&quot;")}"></option>`)
+        .join("");
+    }
+
+    function renderBusquedaCliente() {
+      const box = document.getElementById("busqueda-cliente-resultado");
+      const term = normalizarCliente(consultaCliente);
+
+      if (!term) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Escribe el nombre de un cliente arriba y pulsa <strong>Buscar</strong> para ver su deuda total y abonar o saldar.</div>`;
+        return;
+      }
+
+      const coincidencias = db.ventas.filter((v) => normalizarCliente(v.cliente).includes(term));
+      if (!coincidencias.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron ventas para "<strong>${consultaCliente}</strong>".</div>`;
+        return;
+      }
+
+      const grupos = new Map();
+      coincidencias.forEach((v) => {
+        const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
+        const clave = normalizarCliente(nombreMostrar);
+        if (!grupos.has(clave)) {
+          grupos.set(clave, { clave, cliente: nombreMostrar, ventas: [], deuda: 0 });
+        }
+        const g = grupos.get(clave);
+        g.ventas.push(v);
+        g.deuda += Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+      });
+
+      box.innerHTML = Array.from(grupos.values()).map((g) => {
+        const pendientes = g.ventas.filter((v) => Number(v.total) - Number(v.abonado) > 0.009);
+        const detalleHtml = pendientes.length
+          ? `<div class="table-wrap" style="margin-top:10px;">
+              <table>
+                <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Saldo</th></tr></thead>
+                <tbody>
+                  ${pendientes.map((v) => {
+                    const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
+                    return `<tr><td>${v.fecha}</td><td>${v.prodNombre}</td><td>${v.cant}</td><td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td></tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>`
+          : `<div style="color:var(--ok);font-size:13px;font-weight:700;margin-top:8px;">Este cliente no tiene deuda pendiente (${g.ventas.length} compra(s) pagada(s)).</div>`;
+
+        return `
+          <div class="cliente-resumen-box">
+            <div class="cliente-resumen-top">
+              <div>
+                <div style="font-size:15px;"><strong>${g.cliente}</strong> (${pendientes.length} compra(s) pendiente(s))</div>
+                <div style="font-size:13px;margin-top:2px;">Deuda total: <strong>${usd(g.deuda)}</strong> · <span style="color:var(--primary-dark);font-weight:700;">${bs(g.deuda)}</span></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${g.deuda > 0.009 ? `<button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar</button> <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>` : ""}
+              </div>
+            </div>
+            ${detalleHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStats() {
+      const box = document.getElementById("stats-list");
+      if (!db.ventas.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Sin ventas registradas.</div>`;
+        return;
+      }
+      const map = new Map();
+      db.ventas.forEach((v) => {
+        const [y, m, d] = String(v.fecha || "").split("-").map(Number);
+        let key = "sin", label = "Sin fecha", sort = 0;
+        if (y && m && d) {
+          const dt = new Date(y, m - 1, d);
+          if (modoStat === "semana") {
+            const diff = (dt.getDay() + 6) % 7;
+            const lun = new Date(y, m - 1, d - diff);
+            const dom = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
+            key = lun.toISOString().slice(0, 10);
+            label = `Sem. ${lun.toLocaleDateString("es-VE", { day: "2-digit", month: "short" })} - ${dom.toLocaleDateString("es-VE", { day: "2-digit", month: "short" })}`;
+            sort = lun.getTime();
+          } else {
+            key = `${y}-${m}`;
+            const nm = new Date(y, m - 1, 1).toLocaleDateString("es-VE", { month: "long", year: "numeric" });
+            label = nm.charAt(0).toUpperCase() + nm.slice(1);
+            sort = new Date(y, m - 1, 1).getTime();
+          }
+        }
+        if (!map.has(key)) map.set(key, { label, sort, total: 0, und: 0 });
+        const item = map.get(key);
+        item.total += Number(v.total || 0);
+        item.und += Number(v.cant || 0);
+      });
+
+      const arr = Array.from(map.values()).sort((a, b) => b.sort - a.sort);
+      const max = Math.max(...arr.map((x) => x.total), 1);
+
+      box.innerHTML = arr.map((g) => {
+        const pct = Math.max(5, Math.min(100, (g.total / max) * 100));
+        return `
+          <div class="stat-row">
+            <div class="stat-top">
+              <span><strong>${g.label}</strong> (${g.und} und.)</span>
+              <span><strong>${usd(g.total)}</strong> <small style="color:var(--primary-dark);">(${bs(g.total)})</small></span>
+            </div>
+            <div class="stat-track"><div class="stat-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSelectProd() {
+      const sel = document.getElementById("v-prod");
+      const editId = document.getElementById("v-edit-id").value;
+      const prevVal = sel.value;
+      sel.innerHTML = db.recetas.length
+        ? db.recetas.map((r) => `<option value="${r.id}">${r.nombre} (${usd(r.precio)})</option>`).join("")
+        : `<option value="">Crea una receta primero</option>`;
+      if (prevVal && db.recetas.some((r) => r.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      if (!editId) {
+        sincronizarPrecioVentaConReceta();
+      } else {
+        actualizarVistaPreviaVenta();
+      }
+    }
+
+    function renderDeudasPorCliente() {
+      const grupos = new Map();
+      db.ventas.forEach((v) => {
+        const saldo = Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+        if (saldo <= 0.009) return;
+        const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
+        const clave = normalizarCliente(nombreMostrar);
+        if (!grupos.has(clave)) {
+          grupos.set(clave, {
+            clave,
+            cliente: nombreMostrar,
+            cantidadCompras: 0,
+            totalDeuda: 0,
+            fechas: []
+          });
+        }
+        const g = grupos.get(clave);
+        g.cantidadCompras += 1;
+        g.totalDeuda += saldo;
+        if (v.fecha) g.fechas.push(v.fecha);
+      });
+
+      const lista = Array.from(grupos.values()).sort((a, b) => b.totalDeuda - a.totalDeuda);
+      document.getElementById("clientes-deudas-body").innerHTML = lista.length
+        ? lista.map((g) => {
+            const ordenadas = [...g.fechas].sort();
+            const rango = ordenadas.length > 1
+              ? `${ordenadas[0]} → ${ordenadas[ordenadas.length - 1]}`
+              : (ordenadas[0] || "—");
+            return `
+              <tr>
+                <td><strong>${g.cliente}</strong></td>
+                <td>${g.cantidadCompras} compra(s)</td>
+                <td>${rango}</td>
+                <td><strong>${usd(g.totalDeuda)}</strong><span class="sub-bs">${bs(g.totalDeuda)}</span></td>
+                <td>
+                  <button class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar Total</button>
+                  <button class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No hay clientes con deuda acumulada.</td></tr>`;
+    }
+
+    function abonarCliente(claveEncoded) {
+      const clave = decodeURIComponent(claveEncoded);
+      const pendientes = db.ventas
+        .filter((v) => normalizarCliente(v.cliente) === clave && Number(v.total) - Number(v.abonado) > 0.009)
+        .sort((a, b) => String(a.fecha || "").localeCompare(String(b.fecha || "")));
+      if (!pendientes.length) return;
+      const nombreCliente = pendientes[0].cliente;
+      const deudaTotal = pendientes.reduce((s, v) => s + Math.max(0, Number(v.total) - Number(v.abonado)), 0);
+      const val = prompt(
+        `Deuda total de ${nombreCliente}: ${usd(deudaTotal)} (${pendientes.length} compra(s)). ¿Cuánto abona hoy en $?`,
+        deudaTotal.toFixed(2)
+      );
+      if (!val) return;
+      let restante = Number(String(val).replace(",", "."));
+      if (!(restante > 0)) return;
+
+      for (const v of pendientes) {
+        if (restante <= 0.0001) break;
+        const saldoVenta = Math.max(0, Number(v.total) - Number(v.abonado));
+        const aplicar = Math.min(saldoVenta, restante);
+        v.abonado = Number(v.abonado || 0) + aplicar;
+        restante -= aplicar;
+      }
+
+      guardar();
+      render();
+    }
+
+    function saldarCliente(claveEncoded) {
+      const clave = decodeURIComponent(claveEncoded);
+      const pendientes = db.ventas.filter((v) => normalizarCliente(v.cliente) === clave);
+      if (!pendientes.length) return;
+      const nombreCliente = pendientes[0].cliente;
+      if (!confirm(`¿Marcar como pagadas todas las compras pendientes de ${nombreCliente}?`)) return;
+      pendientes.forEach((v) => {
+        v.abonado = Number(v.total);
+      });
+      guardar();
+      render();
+    }
+
+    function renderVentas() {
+      const term = normalizarCliente(consultaCliente);
+      const list = db.ventas.filter((v) => {
+        const saldo = Number(v.total) - Number(v.abonado);
+        const pasaEstado = filtroVenta === "cred" ? saldo > 0.009 : filtroVenta === "pag" ? saldo <= 0.009 : true;
+        const pasaCliente = term ? normalizarCliente(v.cliente).includes(term) : true;
+        return pasaEstado && pasaCliente;
+      });
+
+      document.getElementById("ventas-body").innerHTML = list.length
+        ? list.map((v) => {
+            const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
+            const ok = saldo <= 0.009;
+            const r = db.recetas.find((x) => x.id === v.prodId);
+            const precioLista = r ? Number(r.precio || 0) : Number(v.precioUnit || 0);
+            const precioCobrado = v.precioUnit !== undefined ? Number(v.precioUnit) : (v.cant > 0 ? Number(v.total || 0) / Number(v.cant) : Number(v.total || 0));
+            const tieneDesc = precioLista > 0 && precioCobrado < precioLista - 0.001;
+            return `
+              <tr>
+                <td><strong>${v.fecha}</strong></td>
+                <td>${v.cliente}</td>
+                <td>${v.prodNombre}${tieneDesc ? `<span class="sub-bs">Desc.: ${usd(precioCobrado)} c/u</span>` : ""}</td>
+                <td>${v.cant}</td>
+                <td>${usd(v.total)}<span class="sub-bs">${bs(v.total)}</span></td>
+                <td>${usd(saldo)}<span class="sub-bs">${bs(saldo)}</span></td>
+                <td><span class="badge ${ok ? "badge-ok" : "badge-warn"}">${ok ? "Pagado" : "Crédito"}</span></td>
+                <td>
+                  <div class="acciones-venta">
+                    <button class="btn btn-warn" onclick="editarVenta('${v.id}')">Editar</button>
+                    ${!ok ? `<button class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button> <button class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>` : ""}
+                    <button class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="8" style="color:var(--muted);">No hay ventas aquí.</td></tr>`;
+    }
+
+    function abonar(id) {
+      const v = db.ventas.find((x) => x.id === id);
+      if (!v) return;
+      const saldo = Number(v.total) - Number(v.abonado);
+      const val = prompt(`Saldo pendiente: ${usd(saldo)}. ¿Cuánto abona hoy en $?`, saldo.toFixed(2));
+      if (!val) return;
+      const num = Number(String(val).replace(",", "."));
+      if (num > 0) {
+        v.abonado = Math.min(Number(v.total), Number(v.abonado) + num);
+        guardar();
+        render();
+      }
+    }
+
+    function pagar(id) {
+      const v = db.ventas.find((x) => x.id === id);
+      if (!v) return;
+      v.abonado = Number(v.total);
+      guardar();
+      render();
+    }
+
+    function delVenta(id) {
+      if (document.getElementById("v-edit-id").value === id) resetVentaForm();
+      db.ventas = db.ventas.filter((x) => x.id !== id);
+      guardar();
+      render();
+    }
+
+    function addIngRow(selectedId = "", qty = 1) {
+      const box = document.getElementById("r-ings");
+      const div = document.createElement("div");
+      div.className = "ing-row";
+      const opts = db.inventario.length
+        ? db.inventario
+            .map((i) => `<option value="${i.id}" ${i.id === selectedId ? "selected" : ""}>${i.nombre} (${usd(i.costo)}/${i.und})</option>`)
+            .join("")
+        : `<option value="">Sin insumos</option>`;
+      div.innerHTML = `<select class="ing-id">${opts}</select><input type="number" class="ing-cant" step="1" min="1" value="${Math.max(1, Math.round(Number(qty) || 1))}" /><button type="button" class="btn btn-danger" onclick="this.parentElement.remove()">✕</button>`;
+      box.appendChild(div);
+    }
+
+    function resetRecForm() {
+      document.getElementById("r-edit-id").value = "";
+      document.getElementById("rec-form-title").textContent = "Nueva Receta";
+      document.getElementById("r-submit-btn").textContent = "Guardar Receta";
+      document.getElementById("r-cancel-btn").style.display = "none";
+      document.getElementById("form-receta").reset();
+      document.getElementById("r-rend").value = 1;
+      document.getElementById("r-precio").value = 2.5;
+      document.getElementById("r-ings").innerHTML = "";
+      addIngRow();
+    }
+
+    function editarRec(id) {
+      const rec = db.recetas.find((x) => x.id === id);
+      if (!rec) return;
+      document.getElementById("r-edit-id").value = rec.id;
+      document.getElementById("r-nombre").value = rec.nombre;
+      document.getElementById("r-rend").value = rec.rend || 1;
+      document.getElementById("r-precio").value = Number(rec.precio || 0).toFixed(2);
+      document.getElementById("r-ings").innerHTML = "";
+      if (rec.ings && rec.ings.length) {
+        rec.ings.forEach((ing) => addIngRow(ing.id, ing.cant));
+      } else {
+        addIngRow();
+      }
+      document.getElementById("rec-form-title").textContent = "Editar Receta";
+      document.getElementById("r-submit-btn").textContent = "Actualizar Receta";
+      document.getElementById("r-cancel-btn").style.display = "inline-block";
+      document.getElementById("r-nombre").focus();
+    }
+
+    function renderRecetas() {
+      document.getElementById("recetas-body").innerHTML = db.recetas.length
+        ? db.recetas.map((r) => {
+            const c = costoReceta(r);
+            return `
+              <tr>
+                <td><strong>${r.nombre}</strong></td>
+                <td>${r.rend}</td>
+                <td>${usd(c.total)}<span class="sub-bs">${bs(c.total)}</span></td>
+                <td>${usd(c.unit)}<span class="sub-bs">${bs(c.unit)}</span></td>
+                <td>${usd(c.precio)}<span class="sub-bs">${bs(c.precio)}</span></td>
+                <td><strong>${usd(c.gan)}</strong><span class="sub-bs">${bs(c.gan)}</span></td>
+                <td><strong>${usd(c.ganTotal)}</strong><span class="sub-bs">${bs(c.ganTotal)}</span></td>
+                <td>
+                  <button class="btn btn-warn" onclick="editarRec('${r.id}')">Editar</button>
+                  <button class="btn btn-danger" onclick="delRec('${r.id}')">✕</button>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="8" style="color:var(--muted);">Sin recetas.</td></tr>`;
+    }
+
+    function delRec(id) {
+      if (document.getElementById("r-edit-id").value === id) resetRecForm();
+      db.recetas = db.recetas.filter((x) => x.id !== id);
+      guardar();
+      render();
+    }
+
+    function resetInvForm() {
+      document.getElementById("i-edit-id").value = "";
+      document.getElementById("inv-form-title").textContent = "Agregar Insumo";
+      document.getElementById("i-submit-btn").textContent = "Guardar Insumo";
+      document.getElementById("i-cancel-btn").style.display = "none";
+      document.getElementById("form-insumo").reset();
+      document.getElementById("i-pres").value = 30;
+      document.getElementById("i-und").value = "und";
+      document.getElementById("i-costo-pres").value = 3.0;
+    }
+
+    function editarInv(id) {
+      const item = db.inventario.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById("i-edit-id").value = item.id;
+      document.getElementById("i-nombre").value = item.nombre;
+      document.getElementById("i-pres").value = item.pres || 1;
+      document.getElementById("i-und").value = item.und || "und";
+      const cPres = item.costoPres ?? Number(item.costo || 0) * Number(item.pres || 1);
+      document.getElementById("i-costo-pres").value = Number(cPres).toFixed(2);
+      document.getElementById("inv-form-title").textContent = "Editar Insumo";
+      document.getElementById("i-submit-btn").textContent = "Actualizar Insumo";
+      document.getElementById("i-cancel-btn").style.display = "inline-block";
+      document.getElementById("i-nombre").focus();
+    }
+
+    function renderInventario() {
+      document.getElementById("inv-body").innerHTML = db.inventario.length
+        ? db.inventario.map((i) => {
+            const cPres = i.costoPres ?? Number(i.costo || 0) * Number(i.pres || 1);
+            return `
+              <tr>
+                <td><strong>${i.nombre}</strong></td>
+                <td>${i.pres || 1} ${i.und}</td>
+                <td>${usd(cPres)}<span class="sub-bs">${bs(cPres)}</span></td>
+                <td><strong>${usd(i.costo)}</strong> / ${i.und}<span class="sub-bs">${bs(i.costo)}</span></td>
+                <td>
+                  <button class="btn btn-warn" onclick="editarInv('${i.id}')">Editar</button>
+                  <button class="btn btn-danger" onclick="delInv('${i.id}')">✕</button>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">Sin insumos.</td></tr>`;
+    }
+
+    function delInv(id) {
+      if (document.getElementById("i-edit-id").value === id) resetInvForm();
+      db.inventario = db.inventario.filter((x) => x.id !== id);
+      guardar();
+      render();
+    }
+
+    function aplicarBusqueda(valor) {
+      consultaCliente = valor;
+      const inp = document.getElementById("buscar-cliente-input");
+      if (inp && inp.value !== consultaCliente) inp.value = consultaCliente;
+      renderBusquedaCliente();
+      renderVentas();
+    }
+
+    function escaparCeldaCsv(val) {
+      const str = String(val ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function exportarVentasExcel() {
+      if (!db.ventas.length) {
+        alert("No hay ventas registradas para exportar.");
+        return;
+      }
+      const tasa = Number(db.tasa || 1);
+      const encabezados = [
+        "Fecha",
+        "Cliente",
+        "Producto",
+        "Cantidad",
+        "Precio Unitario ($)",
+        "Total ($)",
+        "Total (Bs.)",
+        "Abonado ($)",
+        "Saldo Pendiente ($)",
+        "Saldo Pendiente (Bs.)",
+        "Estado",
+        "Tasa BCV"
+      ];
+
+      const filas = db.ventas.map((v) => {
+        const cant = Number(v.cant || 1);
+        const total = Number(v.total || 0);
+        const precioUnit = v.precioUnit !== undefined ? Number(v.precioUnit) : (cant > 0 ? total / cant : total);
+        const abonado = Number(v.abonado || 0);
+        const saldo = Math.max(0, total - abonado);
+        const estado = saldo <= 0.009 ? "Pagado" : "Crédito";
+
+        return [
+          v.fecha || "",
+          v.cliente || "",
+          v.prodNombre || "",
+          cant,
+          precioUnit.toFixed(2).replace(".", ","),
+          total.toFixed(2).replace(".", ","),
+          (total * tasa).toFixed(2).replace(".", ","),
+          abonado.toFixed(2).replace(".", ","),
+          saldo.toFixed(2).replace(".", ","),
+          (saldo * tasa).toFixed(2).replace(".", ","),
+          estado,
+          tasa.toFixed(2).replace(".", ",")
+        ].map(escaparCeldaCsv).join(";");
+      });
+
+      const csvContent = "\uFEFF" + [encabezados.map(escaparCeldaCsv).join(";"), ...filas].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const hoy = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `ventas-sabor-chantilly-${hoy}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
+
+    document.getElementById("buscar-cliente-input").oninput = (e) => aplicarBusqueda(e.target.value);
+
+    document.getElementById("btn-buscar-cliente").onclick = () => {
+      aplicarBusqueda(document.getElementById("buscar-cliente-input").value);
+    };
+
+    document.getElementById("btn-limpiar-busqueda").onclick = () => aplicarBusqueda("");
+
+    document.getElementById("btn-respaldar").onclick = () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "respaldo-sabor-chantilly.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("btn-restaurar").onclick = () => {
+      document.getElementById("input-restaurar").click();
+    };
+
+    document.getElementById("input-restaurar").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          db = normalizarDatos(JSON.parse(ev.target.result));
+          guardar();
+          resetVentaForm();
+          resetInvForm();
+          resetRecForm();
+          render();
+          alert("Respaldo restaurado correctamente.");
+        } catch (err) {
+          alert("El archivo de respaldo no es válido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    document.getElementById("v-cancel-btn").onclick = resetVentaForm;
+    document.getElementById("r-cancel-btn").onclick = resetRecForm;
+    document.getElementById("i-cancel-btn").onclick = resetInvForm;
+
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("tab-" + b.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("btn-sem").onclick = () => {
+      modoStat = "semana";
+      document.getElementById("btn-sem").classList.add("active");
+      document.getElementById("btn-mes").classList.remove("active");
+      renderStats();
+    };
+
+    document.getElementById("btn-mes").onclick = () => {
+      modoStat = "mes";
+      document.getElementById("btn-mes").classList.add("active");
+      document.getElementById("btn-sem").classList.remove("active");
+      renderStats();
+    };
+
+    document.querySelectorAll(".pill[data-f]").forEach((p) => {
+      p.onclick = () => {
+        document.querySelectorAll(".pill[data-f]").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+        filtroVenta = p.dataset.f;
+        renderVentas();
+      };
+    });
+
+    document.getElementById("tasa").oninput = (e) => {
+      const v = Number(e.target.value);
+      if (v > 0) { db.tasa = v; guardar(); render(); }
+    };
+
+    document.getElementById("btn-bcv").onclick = async () => {
+      try {
+        const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial");
+        const data = await res.json();
+        if (data?.promedio > 0) { db.tasa = Number(data.promedio); guardar(); render(); }
+      } catch (e) {}
+    };
+
+    document.getElementById("v-prod").onchange = sincronizarPrecioVentaConReceta;
+    document.getElementById("v-cant").oninput = actualizarVistaPreviaVenta;
+    document.getElementById("v-precio-unit").oninput = actualizarVistaPreviaVenta;
+
+    document.getElementById("form-venta").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("v-edit-id").value;
+      const r = db.recetas.find((x) => x.id === document.getElementById("v-prod").value);
+      const existing = editId ? db.ventas.find((x) => x.id === editId) : null;
+      if (!r && !existing) return;
+
+      const cant = Math.max(1, Math.round(Number(document.getElementById("v-cant").value || 1)));
+      const precioBase = r ? Number(r.precio || 0) : Number(existing?.precioUnit || 0);
+      const precioUnit = Math.max(0, Number(document.getElementById("v-precio-unit").value ?? precioBase));
+      const total = precioUnit * cant;
+      const estado = document.getElementById("v-estado").value;
+      const abonado = estado === "Pagado" ? total : Math.min(total, Math.max(0, Number(document.getElementById("v-abono").value || 0)));
+      const fecha = document.getElementById("v-fecha").value;
+      const cliente = document.getElementById("v-cliente").value.trim();
+
+      if (editId && existing) {
+        existing.fecha = fecha;
+        existing.cliente = cliente;
+        existing.prodId = r ? r.id : existing.prodId;
+        existing.prodNombre = r ? r.nombre : existing.prodNombre;
+        existing.cant = cant;
+        existing.precioUnit = precioUnit;
+        existing.total = total;
+        existing.abonado = abonado;
+      } else {
+        db.ventas.unshift({
+          id: "v_" + Date.now(),
+          fecha,
+          cliente,
+          prodId: r.id,
+          prodNombre: r.nombre,
+          cant,
+          precioUnit,
+          total,
+          abonado
+        });
+      }
+
+      guardar();
+      resetVentaForm();
+      render();
+    };
+
+    document.getElementById("btn-add-ing").onclick = () => addIngRow();
+
+    document.getElementById("form-receta").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("r-edit-id").value;
+      const nombre = document.getElementById("r-nombre").value.trim();
+      const rend = Math.max(1, Math.round(Number(document.getElementById("r-rend").value || 1)));
+      const precio = Math.max(0, Number(document.getElementById("r-precio").value || 0));
+      const ings = [];
+      document.querySelectorAll(".ing-row").forEach((row) => {
+        const id = row.querySelector(".ing-id").value;
+        const cant = Math.max(1, Math.round(Number(row.querySelector(".ing-cant").value || 1)));
+        if (id && cant > 0) ings.push({ id, cant });
+      });
+
+      if (editId) {
+        const target = db.recetas.find((x) => x.id === editId);
+        if (target) {
+          target.nombre = nombre;
+          target.rend = rend;
+          target.precio = precio;
+          target.ings = ings;
+        }
+        db.ventas.forEach((v) => {
+          if (v.prodId === editId) {
+            v.prodNombre = nombre;
+          }
+        });
+      } else {
+        db.recetas.push({
+          id: "r_" + Date.now(),
+          nombre,
+          rend,
+          precio,
+          ings
+        });
+      }
+
+      guardar();
+      resetRecForm();
+      render();
+    };
+
+    document.getElementById("form-insumo").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("i-edit-id").value;
+      const nombre = document.getElementById("i-nombre").value.trim();
+      const pres = Math.max(1, Math.round(Number(document.getElementById("i-pres").value || 1)));
+      const und = document.getElementById("i-und").value.trim() || "und";
+      const costoPres = Math.max(0, Number(document.getElementById("i-costo-pres").value || 0));
+      const costoUnit = costoPres / pres;
+
+      if (editId) {
+        const target = db.inventario.find((x) => x.id === editId);
+        if (target) {
+          target.nombre = nombre;
+          target.pres = pres;
+          target.und = und;
+          target.costoPres = costoPres;
+          target.costo = costoUnit;
+        }
+      } else {
+        db.inventario.push({
+          id: "i_" + Date.now(),
+          nombre,
+          pres,
+          und,
+          costoPres,
+          costo: costoUnit
+        });
+      }
+
+      guardar();
+      resetInvForm();
+      render();
+    };
+
+    document.getElementById("btn-limpiar").onclick = () => {
+      if (!confirm("¿Borrar todo y empezar en blanco?")) return;
+      resetVentaForm();
+      resetInvForm();
+      resetRecForm();
+      db = { tasa: db.tasa || 48.5, inventario: [], recetas: [], ventas: [] };
+      guardar();
+      render();
+    };
+
+    document.getElementById("v-fecha").valueAsDate = new Date();
+    addIngRow();
+    render();
+  </script>
+</body>
+</html>
