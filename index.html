@@ -59,12 +59,13 @@
     }
 
     .auth-logo {
-      width: 86px;
-      height: 86px;
+      width: 96px;
+      height: 96px;
       margin: 0 auto 12px;
       border-radius: 50%;
       background: #141214;
       border: 2px solid var(--gold);
+      padding: 4px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -74,7 +75,9 @@
     .auth-logo img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 50%;
       display: block;
     }
 
@@ -172,6 +175,7 @@
       border-radius: 50%;
       background: #141214;
       border: 2px solid var(--gold);
+      padding: 4px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -189,7 +193,9 @@
     .logo-circle img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 50%;
       display: block;
     }
 
@@ -511,7 +517,12 @@
   <div id="auth-overlay">
     <form class="auth-card" id="auth-form">
       <div class="auth-logo">
-        <img src="SABOR CHANTILLY.png" alt="Logo Sabor Chantilly" onerror="this.style.display='none';" />
+        <img
+          src="Sabor chantilly.png"
+          alt="Logo Sabor Chantilly"
+          data-alt-src="SABOR CHANTILLY.png"
+          onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src=this.dataset.altSrc;}else{this.style.display='none';}"
+        />
       </div>
       <h2>Sabor Chantilly</h2>
       <p>Ingresa la clave de acceso para gestionar el negocio.</p>
@@ -526,9 +537,10 @@
       <div class="brand">
         <div class="logo-circle" id="logo-box">
           <img
-            src="SABOR CHANTILLY.png"
+            src="Sabor chantilly.png"
             alt="Logo Sabor Chantilly"
-            onerror="document.getElementById('logo-box').classList.add('missing'); this.style.display='none';"
+            data-alt-src="SABOR CHANTILLY.png"
+            onerror="if(!this.dataset.triedAlt){this.dataset.triedAlt='1';this.src=this.dataset.altSrc;}else{document.getElementById('logo-box').classList.add('missing');this.style.display='none';}"
           />
           <span class="logo-txt">Sabor<br/>Chantilly</span>
         </div>
@@ -1117,7 +1129,7 @@
       document.getElementById("p-unidades-preview").textContent = rec
         ? `Suma al stock: ${unidades} und. (${tandas} prod. × ${rend} und./prod.)`
         : "Suma al stock: 0 und.";
-      document.getElementById("p-costo-preview").textContent = `Costo estimado de la producción: ${usd(costoEst)} (${bs(costoEst)})`;
+      document.getElementById("p-costo-preview").textContent = `Costo estimado de la tanda: ${usd(costoEst)} (${bs(costoEst)})`;
     }
 
     function sincronizarPrecioVentaConReceta() {
