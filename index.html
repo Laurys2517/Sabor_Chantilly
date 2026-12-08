@@ -462,9 +462,10 @@
     .stat-track { height: 9px; background: #f3d5e0; border-radius: 999px; overflow: hidden; }
     .stat-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
     .badge-ok { background: #e6f6ee; color: var(--ok); }
     .badge-warn { background: #fff4e4; color: var(--warn); }
+    .badge-danger { background: #fdebec; color: var(--danger); }
     .sub-bs { display: block; font-size: 11px; color: var(--muted); }
     .ing-row { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 6px; margin-bottom: 6px; }
     .btn-group-inline { display: flex; gap: 6px; margin-top: 8px; }
@@ -561,6 +562,7 @@
   <main class="container">
     <div class="tabs">
       <button type="button" class="tab active" data-tab="panel">Panel</button>
+      <button type="button" class="tab" data-tab="produccion">Producción y Stock</button>
       <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
       <button type="button" class="tab" data-tab="recetas">Recetas</button>
       <button type="button" class="tab" data-tab="inventario">Insumos</button>
@@ -584,6 +586,73 @@
       <div class="card">
         <h3>Carta de Presentación — Sabor Chantilly</h3>
         <div class="carta-grid" id="carta-productos"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCCIÓN Y STOCK -->
+    <div class="panel" id="tab-produccion">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="prod-form-title">Registrar Producción</h3>
+          <form id="form-produccion">
+            <input type="hidden" id="p-edit-id" value="" />
+            <div class="form-group">
+              <label for="p-fecha">Fecha</label>
+              <input type="date" id="p-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="p-prod">Producto</label>
+              <select id="p-prod" required></select>
+            </div>
+            <div class="form-group">
+              <label for="p-cant">Cantidad hecha (und)</label>
+              <input type="number" id="p-cant" min="1" step="1" value="1" required />
+              <div class="helper-note" id="p-costo-preview">Costo estimado de la tanda: $0.00</div>
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="p-submit-btn">Guardar Producción</button>
+              <button type="button" class="btn btn-secondary" id="p-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Stock Disponible por Producto</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Producido</th>
+                    <th>Vendido</th>
+                    <th>Disponible</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Historial de Producción</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Costo Est.</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="produccion-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -613,6 +682,7 @@
                 <input type="number" id="v-cant" min="1" step="1" value="1" required />
               </div>
             </div>
+            <div class="helper-note" id="v-stock-preview" style="margin-bottom:8px;">Stock disponible: —</div>
             <div class="form-group">
               <label for="v-precio-unit">Precio unitario cobrado ($)</label>
               <input type="number" id="v-precio-unit" step="0.01" min="0" value="0.00" required />
@@ -867,6 +937,7 @@
       tasaFecha: "2026-11-30",
       inventario: [],
       recetas: [],
+      produccion: [],
       ventas: []
     };
 
@@ -883,6 +954,16 @@
               : Array.isArray(r.ingredientes)
               ? r.ingredientes.map((ing) => ({ id: ing.insumoId || ing.id, cant: ing.cantidad ?? ing.cant }))
               : []
+          }))
+        : [];
+      const prods = Array.isArray(rawObj.produccion)
+        ? rawObj.produccion.map((p) => ({
+            ...p,
+            id: p.id || ("p_" + Math.random().toString(36).slice(2, 9)),
+            fecha: p.fecha || "",
+            prodId: p.prodId || p.productoId || "",
+            prodNombre: p.prodNombre || p.productoNombre || "",
+            cant: Math.max(1, Math.round(Number(p.cant ?? p.cantidad ?? 1)))
           }))
         : [];
       const vtas = Array.isArray(rawObj.ventas)
@@ -906,6 +987,7 @@
         tasaFecha: rawObj.tasaFecha || "2026-11-30",
         inventario: inv,
         recetas: recs,
+        produccion: prods,
         ventas: vtas
       };
     }
@@ -995,6 +1077,38 @@
       return totalReal - costoUnit * cant;
     }
 
+    // Cálculo de stock por producto (producción - ventas)
+    function coincideProducto(receta, itemProdId, itemProdNombre) {
+      if (itemProdId && itemProdId === receta.id) return true;
+      if (itemProdNombre && normalizarCliente(itemProdNombre) === normalizarCliente(receta.nombre)) return true;
+      return false;
+    }
+
+    function calcularStockProducto(receta) {
+      const producido = (db.produccion || [])
+        .filter((p) => coincideProducto(receta, p.prodId, p.prodNombre))
+        .reduce((s, p) => s + Number(p.cant || 0), 0);
+
+      const vendido = (db.ventas || [])
+        .filter((v) => coincideProducto(receta, v.prodId, v.prodNombre))
+        .reduce((s, v) => s + Number(v.cant || 0), 0);
+
+      const disponible = producido - vendido;
+      return { producido, vendido, disponible };
+    }
+
+    function totalStockDisponible() {
+      if (!db.recetas.length) return 0;
+      return db.recetas.reduce((s, r) => s + calcularStockProducto(r).disponible, 0);
+    }
+
+    function actualizarVistaPreviaProduccion() {
+      const rec = db.recetas.find((x) => x.id === document.getElementById("p-prod").value);
+      const cant = Math.max(1, Math.round(Number(document.getElementById("p-cant").value || 1)));
+      const costoEst = rec ? costoReceta(rec).unit * cant : 0;
+      document.getElementById("p-costo-preview").textContent = `Costo estimado de la tanda: ${usd(costoEst)} (${bs(costoEst)})`;
+    }
+
     function sincronizarPrecioVentaConReceta() {
       const r = db.recetas.find((x) => x.id === document.getElementById("v-prod").value);
       document.getElementById("v-precio-unit").value = r ? Number(r.precio || 0).toFixed(2) : "0.00";
@@ -1002,10 +1116,34 @@
     }
 
     function actualizarVistaPreviaVenta() {
+      const prodId = document.getElementById("v-prod").value;
+      const r = db.recetas.find((x) => x.id === prodId);
       const cant = Math.max(1, Math.round(Number(document.getElementById("v-cant").value || 1)));
       const precioUnit = Math.max(0, Number(document.getElementById("v-precio-unit").value || 0));
       const total = cant * precioUnit;
       document.getElementById("v-total-preview").textContent = `Total de la venta: ${usd(total)} (${bs(total)})`;
+
+      const stockEl = document.getElementById("v-stock-preview");
+      if (!r) {
+        stockEl.textContent = "Stock disponible: —";
+        stockEl.style.color = "var(--muted)";
+        return;
+      }
+
+      const editId = document.getElementById("v-edit-id").value;
+      const existing = editId ? db.ventas.find((x) => x.id === editId) : null;
+      let disp = calcularStockProducto(r).disponible;
+      if (existing && coincideProducto(r, existing.prodId, existing.prodNombre)) {
+        disp += Number(existing.cant || 0);
+      }
+
+      if (cant > disp) {
+        stockEl.textContent = `⚠️ Stock disponible: ${disp} und. (esta venta supera lo disponible, se te avisará al guardar)`;
+        stockEl.style.color = "var(--warn)";
+      } else {
+        stockEl.textContent = `Stock disponible: ${disp} und.`;
+        stockEl.style.color = "var(--ok)";
+      }
     }
 
     function aplicarTasaYFechaActual() {
@@ -1020,7 +1158,6 @@
       return true;
     }
 
-    // Consulta múltiples fuentes BCV (priorizando las que exponen Fecha Valor publicada)
     async function consultarTasaBCV() {
       const fuentes = [
         async () => {
@@ -1061,6 +1198,50 @@
       }
       return mejor;
     }
+
+    function resetProdForm() {
+      document.getElementById("p-edit-id").value = "";
+      document.getElementById("prod-form-title").textContent = "Registrar Producción";
+      document.getElementById("p-submit-btn").textContent = "Guardar Producción";
+      document.getElementById("p-cancel-btn").style.display = "none";
+      document.getElementById("form-produccion").reset();
+      document.getElementById("p-fecha").valueAsDate = new Date();
+      document.getElementById("p-cant").value = 1;
+      actualizarVistaPreviaProduccion();
+    }
+
+    window.editarProd = function(id) {
+      const p = (db.produccion || []).find((x) => x.id === id);
+      if (!p) return;
+
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+      document.querySelector('.tab[data-tab="produccion"]').classList.add("active");
+      document.getElementById("tab-produccion").classList.add("active");
+
+      document.getElementById("p-edit-id").value = p.id;
+      document.getElementById("p-fecha").value = p.fecha || "";
+      const sel = document.getElementById("p-prod");
+      if (p.prodId && db.recetas.some((r) => r.id === p.prodId)) {
+        sel.value = p.prodId;
+      } else {
+        const match = db.recetas.find((r) => normalizarCliente(r.nombre) === normalizarCliente(p.prodNombre));
+        if (match) sel.value = match.id;
+      }
+      document.getElementById("p-cant").value = Math.max(1, Number(p.cant || 1));
+      document.getElementById("prod-form-title").textContent = "Editar Producción";
+      document.getElementById("p-submit-btn").textContent = "Actualizar Producción";
+      document.getElementById("p-cancel-btn").style.display = "inline-block";
+      actualizarVistaPreviaProduccion();
+      document.getElementById("p-cant").focus();
+    };
+
+    window.delProd = function(id) {
+      if (document.getElementById("p-edit-id").value === id) resetProdForm();
+      db.produccion = (db.produccion || []).filter((x) => x.id !== id);
+      guardar();
+      render();
+    };
 
     function resetVentaForm() {
       document.getElementById("v-edit-id").value = "";
@@ -1180,12 +1361,13 @@
       const vendido = db.ventas.reduce((s, v) => s + Number(v.total || 0), 0);
       const cobrar = db.ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
       const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
+      const stockTotal = totalStockDisponible();
 
       document.getElementById("kpis").innerHTML = `
         <div class="kpi"><div class="kpi-lbl">Total Vendido</div><div class="kpi-usd">${usd(vendido)}</div><div class="kpi-bs">${bs(vendido)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Por Cobrar</div><div class="kpi-usd">${usd(cobrar)}</div><div class="kpi-bs">${bs(cobrar)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(gan)}</div><div class="kpi-bs">${bs(gan)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Insumos Registrados</div><div class="kpi-usd">${db.inventario.length}</div><div class="kpi-bs">${db.recetas.length} receta(s)</div></div>
+        <div class="kpi"><div class="kpi-lbl">Stock Disponible</div><div class="kpi-usd">${stockTotal} und.</div><div class="kpi-bs">${db.recetas.length} producto(s)</div></div>
       `;
 
       renderSugerenciasClientes();
@@ -1193,10 +1375,85 @@
       renderBusquedaCliente();
       renderStats();
       renderSelectProd();
+      renderSelectProdProduccion();
+      renderStock();
+      renderHistorialProduccion();
       renderDeudasPorCliente();
       renderVentas();
       renderRecetas();
       renderInventario();
+    }
+
+    function renderSelectProdProduccion() {
+      const sel = document.getElementById("p-prod");
+      const editId = document.getElementById("p-edit-id").value;
+      const prevVal = sel.value;
+      sel.innerHTML = db.recetas.length
+        ? db.recetas.map((r) => `<option value="${r.id}">${r.nombre}</option>`).join("")
+        : `<option value="">Crea una receta primero</option>`;
+      if (prevVal && db.recetas.some((r) => r.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      if (!editId) actualizarVistaPreviaProduccion();
+    }
+
+    function renderStock() {
+      const tbody = document.getElementById("stock-body");
+      if (!db.recetas.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Crea recetas primero para ver el stock por producto.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = db.recetas.map((r) => {
+        const st = calcularStockProducto(r);
+        let badgeClass = "badge-ok";
+        let estadoTxt = "Disponible";
+        if (st.disponible <= 0) {
+          badgeClass = "badge-danger";
+          estadoTxt = st.disponible < 0 ? "Falta producción" : "Sin stock";
+        } else if (st.disponible <= 3) {
+          badgeClass = "badge-warn";
+          estadoTxt = "Stock bajo";
+        }
+
+        return `
+          <tr>
+            <td><strong>${r.nombre}</strong></td>
+            <td>${st.producido} und.</td>
+            <td>${st.vendido} und.</td>
+            <td><strong>${st.disponible} und.</strong></td>
+            <td><span class="badge ${badgeClass}">${estadoTxt}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderHistorialProduccion() {
+      const tbody = document.getElementById("produccion-body");
+      const lista = db.produccion || [];
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Aún no has registrado tandas de producción.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map((p) => {
+        const rec = db.recetas.find((r) => coincideProducto(r, p.prodId, p.prodNombre));
+        const costoEst = rec ? costoReceta(rec).unit * Number(p.cant || 0) : 0;
+        return `
+          <tr>
+            <td><strong>${p.fecha || "—"}</strong></td>
+            <td>${p.prodNombre || (rec ? rec.nombre : "Producto")}</td>
+            <td><strong>${p.cant} und.</strong></td>
+            <td>${usd(costoEst)}<span class="sub-bs">${bs(costoEst)}</span></td>
+            <td>
+              <div class="acciones-venta">
+                <button class="btn btn-warn" onclick="editarProd('${p.id}')">Editar</button>
+                <button class="btn btn-danger" onclick="delProd('${p.id}')">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function renderSugerenciasClientes() {
@@ -1759,6 +2016,7 @@
         try {
           db = normalizarDatos(JSON.parse(ev.target.result));
           await guardar(true);
+          resetProdForm();
           resetVentaForm();
           resetInvForm();
           resetRecForm();
@@ -1772,6 +2030,7 @@
       e.target.value = "";
     };
 
+    document.getElementById("p-cancel-btn").onclick = resetProdForm;
     document.getElementById("v-cancel-btn").onclick = resetVentaForm;
     document.getElementById("r-cancel-btn").onclick = resetRecForm;
     document.getElementById("i-cancel-btn").onclick = resetInvForm;
@@ -1855,6 +2114,41 @@
       }
     };
 
+    document.getElementById("p-prod").onchange = actualizarVistaPreviaProduccion;
+    document.getElementById("p-cant").oninput = actualizarVistaPreviaProduccion;
+
+    document.getElementById("form-produccion").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("p-edit-id").value;
+      const r = db.recetas.find((x) => x.id === document.getElementById("p-prod").value);
+      const existing = editId ? (db.produccion || []).find((x) => x.id === editId) : null;
+      if (!r && !existing) return;
+
+      const fecha = document.getElementById("p-fecha").value;
+      const cant = Math.max(1, Math.round(Number(document.getElementById("p-cant").value || 1)));
+
+      if (!Array.isArray(db.produccion)) db.produccion = [];
+
+      if (editId && existing) {
+        existing.fecha = fecha;
+        existing.prodId = r ? r.id : existing.prodId;
+        existing.prodNombre = r ? r.nombre : existing.prodNombre;
+        existing.cant = cant;
+      } else {
+        db.produccion.unshift({
+          id: "p_" + Date.now(),
+          fecha,
+          prodId: r.id,
+          prodNombre: r.nombre,
+          cant
+        });
+      }
+
+      guardar();
+      resetProdForm();
+      render();
+    };
+
     document.getElementById("v-prod").onchange = sincronizarPrecioVentaConReceta;
     document.getElementById("v-cant").oninput = actualizarVistaPreviaVenta;
     document.getElementById("v-precio-unit").oninput = actualizarVistaPreviaVenta;
@@ -1867,6 +2161,20 @@
       if (!r && !existing) return;
 
       const cant = Math.max(1, Math.round(Number(document.getElementById("v-cant").value || 1)));
+
+      if (r) {
+        let disp = calcularStockProducto(r).disponible;
+        if (existing && coincideProducto(r, existing.prodId, existing.prodNombre)) {
+          disp += Number(existing.cant || 0);
+        }
+        if (cant > disp) {
+          const seguir = confirm(
+            `Solo hay ${disp} und. disponibles en stock de "${r.nombre}" y estás registrando ${cant} und.\n¿Deseas guardar la venta de todas formas?`
+          );
+          if (!seguir) return;
+        }
+      }
+
       const precioBase = r ? Number(r.precio || 0) : Number(existing?.precioUnit || 0);
       const precioUnit = Math.max(0, Number(document.getElementById("v-precio-unit").value ?? precioBase));
       const total = precioUnit * cant;
@@ -1929,6 +2237,11 @@
         db.ventas.forEach((v) => {
           if (v.prodId === editId) {
             v.prodNombre = nombre;
+          }
+        });
+        (db.produccion || []).forEach((p) => {
+          if (p.prodId === editId) {
+            p.prodNombre = nombre;
           }
         });
       } else {
@@ -2006,6 +2319,7 @@
     );
 
     verificarSesionInicial();
+    document.getElementById("p-fecha").valueAsDate = new Date();
     document.getElementById("v-fecha").valueAsDate = new Date();
     addIngRow();
     render();
