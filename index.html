@@ -605,8 +605,9 @@
               <select id="p-prod" required></select>
             </div>
             <div class="form-group">
-              <label for="p-cant">Cantidad hecha (und)</label>
-              <input type="number" id="p-cant" min="1" step="1" value="1" required />
+              <label for="p-tandas">Cantidad de producciones / tandas</label>
+              <input type="number" id="p-tandas" min="1" step="1" value="1" required />
+              <div class="helper-note" id="p-unidades-preview">Suma al stock: 0 und.</div>
               <div class="helper-note" id="p-costo-preview">Costo estimado de la tanda: $0.00</div>
             </div>
             <div class="btn-group-inline">
@@ -643,7 +644,7 @@
                   <tr>
                     <th>Fecha</th>
                     <th>Producto</th>
-                    <th>Cantidad</th>
+                    <th>Producción</th>
                     <th>Costo Est.</th>
                     <th>Acciones</th>
                   </tr>
@@ -957,14 +958,19 @@
           }))
         : [];
       const prods = Array.isArray(rawObj.produccion)
-        ? rawObj.produccion.map((p) => ({
-            ...p,
-            id: p.id || ("p_" + Math.random().toString(36).slice(2, 9)),
-            fecha: p.fecha || "",
-            prodId: p.prodId || p.productoId || "",
-            prodNombre: p.prodNombre || p.productoNombre || "",
-            cant: Math.max(1, Math.round(Number(p.cant ?? p.cantidad ?? 1)))
-          }))
+        ? rawObj.produccion.map((p) => {
+            const cant = Math.max(1, Math.round(Number(p.cant ?? p.cantidad ?? 1)));
+            const tandas = Math.max(1, Math.round(Number(p.tandas ?? 1)));
+            return {
+              ...p,
+              id: p.id || ("p_" + Math.random().toString(36).slice(2, 9)),
+              fecha: p.fecha || "",
+              prodId: p.prodId || p.productoId || "",
+              prodNombre: p.prodNombre || p.productoNombre || "",
+              tandas,
+              cant
+            };
+          })
         : [];
       const vtas = Array.isArray(rawObj.ventas)
         ? rawObj.ventas.map((v) => {
@@ -1077,7 +1083,6 @@
       return totalReal - costoUnit * cant;
     }
 
-    // Cálculo de stock por producto (producción - ventas)
     function coincideProducto(receta, itemProdId, itemProdNombre) {
       if (itemProdId && itemProdId === receta.id) return true;
       if (itemProdNombre && normalizarCliente(itemProdNombre) === normalizarCliente(receta.nombre)) return true;
@@ -1104,9 +1109,15 @@
 
     function actualizarVistaPreviaProduccion() {
       const rec = db.recetas.find((x) => x.id === document.getElementById("p-prod").value);
-      const cant = Math.max(1, Math.round(Number(document.getElementById("p-cant").value || 1)));
-      const costoEst = rec ? costoReceta(rec).unit * cant : 0;
-      document.getElementById("p-costo-preview").textContent = `Costo estimado de la tanda: ${usd(costoEst)} (${bs(costoEst)})`;
+      const tandas = Math.max(1, Math.round(Number(document.getElementById("p-tandas").value || 1)));
+      const rend = rec ? Math.max(1, Number(rec.rend || 1)) : 1;
+      const unidades = tandas * rend;
+      const costoEst = rec ? costoReceta(rec).unit * unidades : 0;
+
+      document.getElementById("p-unidades-preview").textContent = rec
+        ? `Suma al stock: ${unidades} und. (${tandas} prod. × ${rend} und./prod.)`
+        : "Suma al stock: 0 und.";
+      document.getElementById("p-costo-preview").textContent = `Costo estimado de la producción: ${usd(costoEst)} (${bs(costoEst)})`;
     }
 
     function sincronizarPrecioVentaConReceta() {
@@ -1206,7 +1217,7 @@
       document.getElementById("p-cancel-btn").style.display = "none";
       document.getElementById("form-produccion").reset();
       document.getElementById("p-fecha").valueAsDate = new Date();
-      document.getElementById("p-cant").value = 1;
+      document.getElementById("p-tandas").value = 1;
       actualizarVistaPreviaProduccion();
     }
 
@@ -1222,18 +1233,26 @@
       document.getElementById("p-edit-id").value = p.id;
       document.getElementById("p-fecha").value = p.fecha || "";
       const sel = document.getElementById("p-prod");
+      let recMatch = null;
       if (p.prodId && db.recetas.some((r) => r.id === p.prodId)) {
         sel.value = p.prodId;
+        recMatch = db.recetas.find((r) => r.id === p.prodId);
       } else {
-        const match = db.recetas.find((r) => normalizarCliente(r.nombre) === normalizarCliente(p.prodNombre));
-        if (match) sel.value = match.id;
+        recMatch = db.recetas.find((r) => normalizarCliente(r.nombre) === normalizarCliente(p.prodNombre));
+        if (recMatch) sel.value = recMatch.id;
       }
-      document.getElementById("p-cant").value = Math.max(1, Number(p.cant || 1));
+
+      const rend = recMatch ? Math.max(1, Number(recMatch.rend || 1)) : 1;
+      const tandasEstimadas = p.tandas
+        ? Math.max(1, Number(p.tandas))
+        : Math.max(1, Math.round(Number(p.cant || 1) / rend));
+
+      document.getElementById("p-tandas").value = tandasEstimadas;
       document.getElementById("prod-form-title").textContent = "Editar Producción";
       document.getElementById("p-submit-btn").textContent = "Actualizar Producción";
       document.getElementById("p-cancel-btn").style.display = "inline-block";
       actualizarVistaPreviaProduccion();
-      document.getElementById("p-cant").focus();
+      document.getElementById("p-tandas").focus();
     };
 
     window.delProd = function(id) {
@@ -1389,7 +1408,7 @@
       const editId = document.getElementById("p-edit-id").value;
       const prevVal = sel.value;
       sel.innerHTML = db.recetas.length
-        ? db.recetas.map((r) => `<option value="${r.id}">${r.nombre}</option>`).join("")
+        ? db.recetas.map((r) => `<option value="${r.id}">${r.nombre} (rinde ${Math.max(1, Number(r.rend || 1))} und.)</option>`).join("")
         : `<option value="">Crea una receta primero</option>`;
       if (prevVal && db.recetas.some((r) => r.id === prevVal)) {
         sel.value = prevVal;
@@ -1439,11 +1458,12 @@
       tbody.innerHTML = lista.map((p) => {
         const rec = db.recetas.find((r) => coincideProducto(r, p.prodId, p.prodNombre));
         const costoEst = rec ? costoReceta(rec).unit * Number(p.cant || 0) : 0;
+        const tandas = Math.max(1, Number(p.tandas || 1));
         return `
           <tr>
             <td><strong>${p.fecha || "—"}</strong></td>
             <td>${p.prodNombre || (rec ? rec.nombre : "Producto")}</td>
-            <td><strong>${p.cant} und.</strong></td>
+            <td><strong>${tandas} prod.</strong><span class="sub-bs">${p.cant} und.</span></td>
             <td>${usd(costoEst)}<span class="sub-bs">${bs(costoEst)}</span></td>
             <td>
               <div class="acciones-venta">
@@ -2115,7 +2135,7 @@
     };
 
     document.getElementById("p-prod").onchange = actualizarVistaPreviaProduccion;
-    document.getElementById("p-cant").oninput = actualizarVistaPreviaProduccion;
+    document.getElementById("p-tandas").oninput = actualizarVistaPreviaProduccion;
 
     document.getElementById("form-produccion").onsubmit = (e) => {
       e.preventDefault();
@@ -2125,7 +2145,9 @@
       if (!r && !existing) return;
 
       const fecha = document.getElementById("p-fecha").value;
-      const cant = Math.max(1, Math.round(Number(document.getElementById("p-cant").value || 1)));
+      const tandas = Math.max(1, Math.round(Number(document.getElementById("p-tandas").value || 1)));
+      const rend = r ? Math.max(1, Number(r.rend || 1)) : 1;
+      const cant = tandas * rend;
 
       if (!Array.isArray(db.produccion)) db.produccion = [];
 
@@ -2133,6 +2155,7 @@
         existing.fecha = fecha;
         existing.prodId = r ? r.id : existing.prodId;
         existing.prodNombre = r ? r.nombre : existing.prodNombre;
+        existing.tandas = tandas;
         existing.cant = cant;
       } else {
         db.produccion.unshift({
@@ -2140,6 +2163,7 @@
           fecha,
           prodId: r.id,
           prodNombre: r.nombre,
+          tandas,
           cant
         });
       }
