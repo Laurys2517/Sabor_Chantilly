@@ -356,7 +356,7 @@
     .carta-media {
       position: relative;
       height: 260px;
-      padding: 8px;
+      padding: 10px;
       background: linear-gradient(135deg, #ffe3ec, #fff6e8);
       display: flex;
       align-items: center;
@@ -377,6 +377,26 @@
       object-position: center;
       border-radius: 8px;
       display: block;
+      animation: vitrinaFlotar 9s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes vitrinaFlotar {
+      0% {
+        transform: scale(1) translate(0px, 0px);
+      }
+      50% {
+        transform: scale(1.045) translate(3px, -3px);
+      }
+      100% {
+        transform: scale(1.02) translate(-3px, 2px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carta-media img {
+        animation: none;
+      }
     }
 
     .carta-fallback {
