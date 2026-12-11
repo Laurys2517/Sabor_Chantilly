@@ -1066,12 +1066,16 @@
       return "";
     }
 
-    function formatearFechaCorta(isoDate) {
+    // Formato D/M/A para visualización (mantiene ISO AAAA-MM-DD internamente)
+    function formatearDMA(isoDate) {
       if (!isoDate) return "—";
-      const [y, m, d] = String(isoDate).split("-").map(Number);
-      if (!y || !m || !d) return isoDate;
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString("es-VE", { day: "2-digit", month: "short", year: "numeric" });
+      const match = String(isoDate).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (!match) return String(isoDate);
+      const y = Number(match[1]);
+      const m = Number(match[2]);
+      const d = Number(match[3]);
+      if (!y || !m || !d) return String(isoDate);
+      return `${d}/${m}/${y}`;
     }
 
     function deudasOrdenadasPorFecha(lista) {
@@ -1607,7 +1611,7 @@
       }
       const badgeFecha = document.getElementById("rate-date-badge");
       if (badgeFecha) {
-        badgeFecha.textContent = `📅 Fecha tasa: ${formatearFechaCorta(db.tasaFecha)}`;
+        badgeFecha.textContent = `📅 Fecha tasa: ${formatearDMA(db.tasaFecha)}`;
       }
 
       const buscarInp = document.getElementById("buscar-cliente-input");
@@ -1652,7 +1656,7 @@
       const ordenadasGlobales = deudasOrdenadasPorFecha(db.deudas || []);
       const proximaPendiente = ordenadasGlobales.find((d) => !d.pagada);
       const detalleProxima = proximaPendiente
-        ? ` · Próxima pendiente: <strong>${proximaPendiente.fecha || "Sin fecha"}</strong> (${proximaPendiente.plataforma} ${usd(proximaPendiente.monto)})`
+        ? ` · Próxima pendiente: <strong>${formatearDMA(proximaPendiente.fecha)}</strong> (${proximaPendiente.plataforma} ${usd(proximaPendiente.monto)})`
         : " · Sin deudas pendientes por vencer";
 
       document.getElementById("deudas-balance-aviso").innerHTML = `
@@ -1708,7 +1712,7 @@
             return `
               <tr>
                 <td>
-                  <strong>${d.fecha || "—"}</strong>
+                  <strong>${formatearDMA(d.fecha)}</strong>
                   ${esProxima ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Próxima a vencer</span>` : ""}
                 </td>
                 <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
@@ -1786,7 +1790,7 @@
         const tandas = Math.max(1, Number(p.tandas || 1));
         return `
           <tr>
-            <td><strong>${p.fecha || "—"}</strong></td>
+            <td><strong>${formatearDMA(p.fecha)}</strong></td>
             <td>${p.prodNombre || (rec ? rec.nombre : "Producto")}</td>
             <td><strong>${tandas} prod.</strong><span class="sub-bs">${p.cant} und.</span></td>
             <td>${usd(costoEst)}<span class="sub-bs">${bs(costoEst)}</span></td>
@@ -1853,7 +1857,7 @@
                 <tbody>
                   ${pendientes.map((v) => {
                     const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
-                    return `<tr><td>${v.fecha}</td><td>${v.prodNombre}</td><td>${v.cant}</td><td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td></tr>`;
+                    return `<tr><td>${formatearDMA(v.fecha)}</td><td>${v.prodNombre}</td><td>${v.cant}</td><td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td></tr>`;
                   }).join("")}
                 </tbody>
               </table>
@@ -1894,7 +1898,9 @@
             const lun = new Date(y, m - 1, d - diff);
             const dom = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 6);
             key = lun.toISOString().slice(0, 10);
-            label = `Sem. ${lun.toLocaleDateString("es-VE", { day: "2-digit", month: "short" })} - ${dom.toLocaleDateString("es-VE", { day: "2-digit", month: "short" })}`;
+            const lStr = `${lun.getDate()}/${lun.getMonth() + 1}/${lun.getFullYear()}`;
+            const dStr = `${dom.getDate()}/${dom.getMonth() + 1}/${dom.getFullYear()}`;
+            label = `Sem. ${lStr} - ${dStr}`;
             sort = lun.getTime();
           } else {
             key = `${y}-${m}`;
@@ -1970,8 +1976,8 @@
         ? lista.map((g) => {
             const ordenadas = [...g.fechas].sort();
             const rango = ordenadas.length > 1
-              ? `${ordenadas[0]} → ${ordenadas[ordenadas.length - 1]}`
-              : (ordenadas[0] || "—");
+              ? `${formatearDMA(ordenadas[0])} → ${formatearDMA(ordenadas[ordenadas.length - 1])}`
+              : (ordenadas[0] ? formatearDMA(ordenadas[0]) : "—");
             return `
               <tr>
                 <td><strong>${g.cliente}</strong></td>
@@ -2048,7 +2054,7 @@
             const tieneDesc = precioLista > 0 && precioCobrado < precioLista - 0.001;
             return `
               <tr>
-                <td><strong>${v.fecha}</strong></td>
+                <td><strong>${formatearDMA(v.fecha)}</strong></td>
                 <td>${v.cliente}</td>
                 <td>${v.prodNombre}${tieneDesc ? `<span class="sub-bs">Desc.: ${usd(precioCobrado)} c/u</span>` : ""}</td>
                 <td>${v.cant}</td>
@@ -2268,7 +2274,7 @@
         const estado = saldo <= 0.009 ? "Pagado" : "Crédito";
 
         return [
-          v.fecha || "",
+          formatearDMA(v.fecha),
           v.cliente || "",
           v.prodNombre || "",
           cant,
@@ -2280,7 +2286,7 @@
           (saldo * tasa).toFixed(2).replace(".", ","),
           estado,
           tasa.toFixed(4).replace(".", ","),
-          db.tasaFecha || ""
+          formatearDMA(db.tasaFecha)
         ].map(escaparCeldaCsv).join(";");
       });
 
@@ -2427,7 +2433,7 @@
 
     document.getElementById("btn-actualizar-tasa").onclick = () => {
       if (aplicarTasaYFechaActual()) {
-        alert(`Tasa ${db.tasa} Bs./$ y fecha ${formatearFechaCorta(db.tasaFecha)} actualizadas. Precios en $ fijos y Bs. recalculados.`);
+        alert(`Tasa ${db.tasa} Bs./$ y fecha ${formatearDMA(db.tasaFecha)} actualizadas. Precios en $ fijos y Bs. recalculados.`);
       } else {
         alert("Ingresa una tasa válida mayor que 0.");
       }
@@ -2462,7 +2468,7 @@
           if (res.fecha) db.tasaFecha = res.fecha;
           guardar();
           render();
-          alert(`Tasa BCV cargada: ${db.tasa} Bs./$ (${formatearFechaCorta(db.tasaFecha)}).`);
+          alert(`Tasa BCV cargada: ${db.tasa} Bs./$ (${formatearDMA(db.tasaFecha)}).`);
         } else {
           alert("No se pudo obtener la tasa BCV en este momento. Puedes escribirla manualmente y pulsar Actualizar.");
         }
