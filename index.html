@@ -970,7 +970,7 @@
 
           <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Listado de Deudas</h3>
+              <h3 style="margin:0;">Listado de Deudas (por fecha)</h3>
               <div class="pills">
                 <button type="button" class="pill active" data-dp="todas">Todas</button>
                 <button type="button" class="pill" data-dp="cashea">Cashea</button>
@@ -1072,6 +1072,15 @@
       if (!y || !m || !d) return isoDate;
       const dt = new Date(y, m - 1, d);
       return dt.toLocaleDateString("es-VE", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function deudasOrdenadasPorFecha(lista) {
+      return [...(lista || [])].sort((a, b) => {
+        const fa = String(a.fecha || "9999-12-31");
+        const fb = String(b.fecha || "9999-12-31");
+        if (fa !== fb) return fa.localeCompare(fb);
+        return String(a.plataforma || "").localeCompare(String(b.plataforma || ""));
+      });
     }
 
     const VACIO = {
@@ -1640,6 +1649,12 @@
       const damascoTotal = totalDeudasPlataforma("Damasco");
       const cubre = balanceNeto >= 0;
 
+      const ordenadasGlobales = deudasOrdenadasPorFecha(db.deudas || []);
+      const proximaPendiente = ordenadasGlobales.find((d) => !d.pagada);
+      const detalleProxima = proximaPendiente
+        ? ` · Próxima pendiente: <strong>${proximaPendiente.fecha || "Sin fecha"}</strong> (${proximaPendiente.plataforma} ${usd(proximaPendiente.monto)})`
+        : " · Sin deudas pendientes por vencer";
+
       document.getElementById("deudas-balance-aviso").innerHTML = `
         <div class="deuda-banner ${cubre ? "ok" : "alerta"}">
           <div class="deuda-banner-top">
@@ -1650,7 +1665,7 @@
                   : "⚠️ Mi ganancia aún no cubre las deudas"}
               </strong>
               <div class="deuda-banner-formula">
-                Mi ganancia estimada (${usd(gan)}) − Total deudas (${usd(deudasTotales)})
+                Mi ganancia estimada (${usd(gan)}) − Total deudas (${usd(deudasTotales)})${detalleProxima}
               </div>
             </div>
             <div class="deuda-banner-valor" style="color:${cubre ? "var(--ok)" : "var(--danger)"};">
@@ -1679,7 +1694,7 @@
         </div>
       `;
 
-      const lista = (db.deudas || []).filter((d) => {
+      const lista = ordenadasGlobales.filter((d) => {
         if (filtroDeudaPlat === "cashea") return d.plataforma === "Cashea";
         if (filtroDeudaPlat === "damasco") return d.plataforma === "Damasco";
         return true;
@@ -1689,9 +1704,13 @@
         ? lista.map((d) => {
             const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
             const estBadge = d.pagada ? "badge-ok" : "badge-warn";
+            const esProxima = proximaPendiente && proximaPendiente.id === d.id && !d.pagada;
             return `
               <tr>
-                <td><strong>${d.fecha || "—"}</strong></td>
+                <td>
+                  <strong>${d.fecha || "—"}</strong>
+                  ${esProxima ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Próxima a vencer</span>` : ""}
+                </td>
                 <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
                 <td>${d.nota ? d.nota : `<span style="color:var(--muted);">—</span>`}</td>
                 <td><strong>${usd(d.monto)}</strong><span class="sub-bs">${bs(d.monto)}</span></td>
