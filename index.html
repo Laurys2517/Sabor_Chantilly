@@ -1729,6 +1729,8 @@
             const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
             const estBadge = d.pagada ? "badge-ok" : "badge-warn";
             const esProxima = proximaPendiente && proximaPendiente.id === d.id && !d.pagada;
+            const accionPagoTxt = d.pagada ? "Reabrir" : "Ya pagué";
+            const accionPagoTitle = d.pagada ? "Marcar esta deuda como pendiente" : "Marcar esta deuda como pagada";
             return `
               <tr>
                 <td>
@@ -1741,9 +1743,9 @@
                 <td><span class="badge ${estBadge}">${d.pagada ? "Pagada" : "Pendiente"}</span></td>
                 <td>
                   <div class="acciones-venta">
-                    <button class="btn btn-ok" onclick="togglePagoDeuda('${d.id}')" title="${d.pagada ? "Marcar pendiente" : "Marcar pagada"}">${d.pagada ? "Reabrir" : "✓"}</button>
-                    <button class="btn btn-warn" onclick="editarDeuda('${d.id}')">Editar</button>
-                    <button class="btn btn-danger" onclick="delDeuda('${d.id}')">✕</button>
+                    <button type="button" class="btn btn-ok" onclick="togglePagoDeuda('${d.id}')" title="${accionPagoTitle}">${accionPagoTxt}</button>
+                    <button type="button" class="btn btn-warn" onclick="editarDeuda('${d.id}')">Editar</button>
+                    <button type="button" class="btn btn-danger" onclick="delDeuda('${d.id}')">✕</button>
                   </div>
                 </td>
               </tr>
