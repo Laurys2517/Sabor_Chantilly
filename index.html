@@ -472,6 +472,8 @@
     .badge-ok { background: #e6f6ee; color: var(--ok); }
     .badge-warn { background: #fff4e4; color: var(--warn); }
     .badge-danger { background: #fdebec; color: var(--danger); }
+    .badge-cashea { background: #eef4ff; color: #2457a6; }
+    .badge-damasco { background: #fff1f7; color: #a63464; }
     .sub-bs { display: block; font-size: 11px; color: var(--muted); }
     .ing-row { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 6px; margin-bottom: 6px; }
     .btn-group-inline { display: flex; gap: 6px; margin-top: 8px; }
@@ -509,6 +511,62 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 3px;
+    }
+
+    .deuda-banner {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .deuda-banner.ok {
+      background: #eefaf3;
+      border-color: #bfe8d1;
+    }
+    .deuda-banner.alerta {
+      background: #fff3f5;
+      border-color: #f6c6ce;
+    }
+    .deuda-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .deuda-banner-formula {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .deuda-banner-valor {
+      text-align: right;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .deuda-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .deuda-mini-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .deuda-mini-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .deuda-mini-usd {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
     }
   </style>
 </head>
@@ -576,6 +634,7 @@
       <button type="button" class="tab active" data-tab="panel">Panel</button>
       <button type="button" class="tab" data-tab="produccion">Producción y Stock</button>
       <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
+      <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco)</button>
       <button type="button" class="tab" data-tab="recetas">Recetas</button>
       <button type="button" class="tab" data-tab="inventario">Insumos</button>
     </div>
@@ -771,6 +830,76 @@
       </div>
     </div>
 
+    <!-- DEUDAS (CASHEA / DAMASCO) -->
+    <div class="panel" id="tab-deudas">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="deuda-form-title">Registrar Deuda</h3>
+          <form id="form-deuda">
+            <input type="hidden" id="d-edit-id" value="" />
+            <div class="form-group">
+              <label for="d-plataforma">Plataforma</label>
+              <select id="d-plataforma" required>
+                <option value="Cashea">Cashea</option>
+                <option value="Damasco">Damasco</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="d-fecha">Fecha de pago</label>
+              <input type="date" id="d-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="d-monto">Monto ($)</label>
+              <input type="number" id="d-monto" step="0.01" min="0.01" placeholder="Ej. 15.00" required />
+              <div class="helper-note" id="d-bs-preview">Equivale a: Bs. 0,00</div>
+            </div>
+            <div class="form-group">
+              <label for="d-nota">Detalle / Cuota (opcional)</label>
+              <input type="text" id="d-nota" placeholder="Ej. Cuota 2, Compra..." />
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="d-submit-btn">Guardar Deuda</button>
+              <button type="button" class="btn btn-secondary" id="d-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Balance: Ganancia - Deudas</h3>
+            <div id="deudas-balance-aviso"></div>
+            <div class="deuda-mini-grid" id="deudas-resumen-mini"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Listado de Deudas</h3>
+              <div class="pills">
+                <button type="button" class="pill active" data-dp="todas">Todas</button>
+                <button type="button" class="pill" data-dp="cashea">Cashea</button>
+                <button type="button" class="pill" data-dp="damasco">Damasco</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha Pago</th>
+                    <th>Plataforma</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="deudas-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- RECETAS -->
     <div class="panel" id="tab-recetas">
       <div class="grid-2">
@@ -951,7 +1080,8 @@
       inventario: [],
       recetas: [],
       produccion: [],
-      ventas: []
+      ventas: [],
+      deudas: []
     };
 
     function normalizarDatos(rawObj) {
@@ -999,6 +1129,21 @@
             };
           })
         : [];
+      const deuds = Array.isArray(rawObj.deudas)
+        ? rawObj.deudas.map((d) => {
+            const platRaw = String(d.plataforma || "Cashea").toLowerCase();
+            const plataforma = platRaw.includes("damasco") ? "Damasco" : "Cashea";
+            return {
+              ...d,
+              id: d.id || ("d_" + Math.random().toString(36).slice(2, 9)),
+              plataforma,
+              fecha: d.fecha || "",
+              monto: Math.max(0, Number(d.monto ?? 0)),
+              nota: d.nota || "",
+              pagada: Boolean(d.pagada)
+            };
+          })
+        : [];
       const tasaParsed = parsearTasa(rawObj.tasa);
       return {
         tasa: tasaParsed > 0 ? tasaParsed : 928.5454,
@@ -1006,7 +1151,8 @@
         inventario: inv,
         recetas: recs,
         produccion: prods,
-        ventas: vtas
+        ventas: vtas,
+        deudas: deuds
       };
     }
 
@@ -1032,6 +1178,7 @@
 
     let db = cargarDatosIniciales();
     let filtroVenta = "todas";
+    let filtroDeudaPlat = "todas";
     let modoStat = "semana";
     let consultaCliente = "";
     let aplicandoRemoto = false;
@@ -1058,11 +1205,15 @@
     }
 
     function usd(n) {
-      return "$" + Number(n || 0).toFixed(2);
+      const num = Number(n || 0);
+      if (num < 0) return "-$" + Math.abs(num).toFixed(2);
+      return "$" + num.toFixed(2);
     }
 
     function bs(n) {
-      return "Bs. " + (Number(n || 0) * Number(db.tasa || 1)).toLocaleString("es-VE", {
+      const num = Number(n || 0) * Number(db.tasa || 1);
+      const signo = num < 0 ? "-" : "";
+      return signo + "Bs. " + Math.abs(num).toLocaleString("es-VE", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
@@ -1095,6 +1246,18 @@
       return totalReal - costoUnit * cant;
     }
 
+    function totalDeudasActivas() {
+      return (db.deudas || [])
+        .filter((d) => !d.pagada)
+        .reduce((s, d) => s + Number(d.monto || 0), 0);
+    }
+
+    function totalDeudasPlataforma(plataforma) {
+      return (db.deudas || [])
+        .filter((d) => !d.pagada && d.plataforma === plataforma)
+        .reduce((s, d) => s + Number(d.monto || 0), 0);
+    }
+
     function coincideProducto(receta, itemProdId, itemProdNombre) {
       if (itemProdId && itemProdId === receta.id) return true;
       if (itemProdNombre && normalizarCliente(itemProdNombre) === normalizarCliente(receta.nombre)) return true;
@@ -1118,6 +1281,60 @@
       if (!db.recetas.length) return 0;
       return db.recetas.reduce((s, r) => s + calcularStockProducto(r).disponible, 0);
     }
+
+    function actualizarVistaPreviaDeuda() {
+      const monto = Math.max(0, Number(document.getElementById("d-monto").value || 0));
+      document.getElementById("d-bs-preview").textContent = `Equivale a: ${bs(monto)}`;
+    }
+
+    function resetDeudaForm() {
+      document.getElementById("d-edit-id").value = "";
+      document.getElementById("deuda-form-title").textContent = "Registrar Deuda";
+      document.getElementById("d-submit-btn").textContent = "Guardar Deuda";
+      document.getElementById("d-cancel-btn").style.display = "none";
+      document.getElementById("form-deuda").reset();
+      document.getElementById("d-plataforma").value = "Cashea";
+      document.getElementById("d-fecha").valueAsDate = new Date();
+      document.getElementById("d-monto").value = "";
+      document.getElementById("d-nota").value = "";
+      actualizarVistaPreviaDeuda();
+    }
+
+    window.editarDeuda = function(id) {
+      const d = (db.deudas || []).find((x) => x.id === id);
+      if (!d) return;
+
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+      document.querySelector('.tab[data-tab="deudas"]').classList.add("active");
+      document.getElementById("tab-deudas").classList.add("active");
+
+      document.getElementById("d-edit-id").value = d.id;
+      document.getElementById("d-plataforma").value = d.plataforma === "Damasco" ? "Damasco" : "Cashea";
+      document.getElementById("d-fecha").value = d.fecha || "";
+      document.getElementById("d-monto").value = Number(d.monto || 0).toFixed(2);
+      document.getElementById("d-nota").value = d.nota || "";
+      document.getElementById("deuda-form-title").textContent = "Editar Deuda";
+      document.getElementById("d-submit-btn").textContent = "Actualizar Deuda";
+      document.getElementById("d-cancel-btn").style.display = "inline-block";
+      actualizarVistaPreviaDeuda();
+      document.getElementById("d-monto").focus();
+    };
+
+    window.togglePagoDeuda = function(id) {
+      const d = (db.deudas || []).find((x) => x.id === id);
+      if (!d) return;
+      d.pagada = !d.pagada;
+      guardar();
+      render();
+    };
+
+    window.delDeuda = function(id) {
+      if (document.getElementById("d-edit-id").value === id) resetDeudaForm();
+      db.deudas = (db.deudas || []).filter((x) => x.id !== id);
+      guardar();
+      render();
+    };
 
     function actualizarVistaPreviaProduccion() {
       const rec = db.recetas.find((x) => x.id === document.getElementById("p-prod").value);
@@ -1392,12 +1609,16 @@
       const vendido = db.ventas.reduce((s, v) => s + Number(v.total || 0), 0);
       const cobrar = db.ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
       const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
+      const deudasTotales = totalDeudasActivas();
+      const balanceNeto = gan - deudasTotales;
       const stockTotal = totalStockDisponible();
 
       document.getElementById("kpis").innerHTML = `
         <div class="kpi"><div class="kpi-lbl">Total Vendido</div><div class="kpi-usd">${usd(vendido)}</div><div class="kpi-bs">${bs(vendido)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Por Cobrar</div><div class="kpi-usd">${usd(cobrar)}</div><div class="kpi-bs">${bs(cobrar)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(gan)}</div><div class="kpi-bs">${bs(gan)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Deudas (Cashea/Damasco)</div><div class="kpi-usd">${usd(deudasTotales)}</div><div class="kpi-bs">${bs(deudasTotales)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ganancia - Deudas</div><div class="kpi-usd" style="color:${balanceNeto >= 0 ? "var(--ok)" : "var(--danger)"};">${usd(balanceNeto)}</div><div class="kpi-bs">${bs(balanceNeto)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Stock Disponible</div><div class="kpi-usd">${stockTotal} und.</div><div class="kpi-bs">${db.recetas.length} producto(s)</div></div>
       `;
 
@@ -1411,8 +1632,83 @@
       renderHistorialProduccion();
       renderDeudasPorCliente();
       renderVentas();
+      renderDeudasPanel(gan, deudasTotales, balanceNeto);
       renderRecetas();
       renderInventario();
+    }
+
+    function renderDeudasPanel(gan, deudasTotales, balanceNeto) {
+      const casheaTotal = totalDeudasPlataforma("Cashea");
+      const damascoTotal = totalDeudasPlataforma("Damasco");
+      const cubre = balanceNeto >= 0;
+
+      document.getElementById("deudas-balance-aviso").innerHTML = `
+        <div class="deuda-banner ${cubre ? "ok" : "alerta"}">
+          <div class="deuda-banner-top">
+            <div>
+              <strong style="font-size:15px;color:${cubre ? "var(--ok)" : "var(--danger)"};">
+                ${cubre
+                  ? "✅ Tu ganancia estimada cubre tus deudas"
+                  : "⚠️ Tu ganancia estimada aún no cubre tus deudas"}
+              </strong>
+              <div class="deuda-banner-formula">
+                Ganancia estimada (${usd(gan)}) − Total deudas (${usd(deudasTotales)})
+              </div>
+            </div>
+            <div class="deuda-banner-valor" style="color:${cubre ? "var(--ok)" : "var(--danger)"};">
+              ${usd(balanceNeto)}
+              <span class="sub-bs" style="font-size:12px;">${bs(balanceNeto)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("deudas-resumen-mini").innerHTML = `
+        <div class="deuda-mini-box">
+          <div class="deuda-mini-lbl">Total Deudas</div>
+          <div class="deuda-mini-usd">${usd(deudasTotales)}</div>
+          <span class="sub-bs">${bs(deudasTotales)}</span>
+        </div>
+        <div class="deuda-mini-box">
+          <div class="deuda-mini-lbl">Cashea</div>
+          <div class="deuda-mini-usd">${usd(casheaTotal)}</div>
+          <span class="sub-bs">${bs(casheaTotal)}</span>
+        </div>
+        <div class="deuda-mini-box">
+          <div class="deuda-mini-lbl">Damasco</div>
+          <div class="deuda-mini-usd">${usd(damascoTotal)}</div>
+          <span class="sub-bs">${bs(damascoTotal)}</span>
+        </div>
+      `;
+
+      const lista = (db.deudas || []).filter((d) => {
+        if (filtroDeudaPlat === "cashea") return d.plataforma === "Cashea";
+        if (filtroDeudaPlat === "damasco") return d.plataforma === "Damasco";
+        return true;
+      });
+
+      document.getElementById("deudas-body").innerHTML = lista.length
+        ? lista.map((d) => {
+            const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
+            const estBadge = d.pagada ? "badge-ok" : "badge-warn";
+            return `
+              <tr>
+                <td><strong>${d.fecha || "—"}</strong></td>
+                <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
+                <td>${d.nota ? d.nota : `<span style="color:var(--muted);">—</span>`}</td>
+                <td><strong>${usd(d.monto)}</strong><span class="sub-bs">${bs(d.monto)}</span></td>
+                <td><span class="badge ${estBadge}">${d.pagada ? "Pagada" : "Pendiente"}</span></td>
+                <td>
+                  <div class="acciones-venta">
+                    <button class="btn btn-ok" onclick="togglePagoDeuda('${d.id}')" title="${d.pagada ? "Marcar pendiente" : "Marcar pagada"}">${d.pagada ? "Reabrir" : "✓"}</button>
+                    <button class="btn btn-warn" onclick="editarDeuda('${d.id}')">Editar</button>
+                    <button class="btn btn-danger" onclick="delDeuda('${d.id}')">✕</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No hay deudas registradas en este filtro.</td></tr>`;
     }
 
     function renderSelectProdProduccion() {
@@ -2050,6 +2346,7 @@
           await guardar(true);
           resetProdForm();
           resetVentaForm();
+          resetDeudaForm();
           resetInvForm();
           resetRecForm();
           render();
@@ -2064,6 +2361,7 @@
 
     document.getElementById("p-cancel-btn").onclick = resetProdForm;
     document.getElementById("v-cancel-btn").onclick = resetVentaForm;
+    document.getElementById("d-cancel-btn").onclick = resetDeudaForm;
     document.getElementById("r-cancel-btn").onclick = resetRecForm;
     document.getElementById("i-cancel-btn").onclick = resetInvForm;
 
@@ -2096,6 +2394,17 @@
         p.classList.add("active");
         filtroVenta = p.dataset.f;
         renderVentas();
+      };
+    });
+
+    document.querySelectorAll(".pill[data-dp]").forEach((p) => {
+      p.onclick = () => {
+        document.querySelectorAll(".pill[data-dp]").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+        filtroDeudaPlat = p.dataset.dp;
+        const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
+        const deudasTotales = totalDeudasActivas();
+        renderDeudasPanel(gan, deudasTotales, gan - deudasTotales);
       };
     });
 
@@ -2144,6 +2453,43 @@
         btn.textContent = textoPrevio;
         btn.disabled = false;
       }
+    };
+
+    document.getElementById("d-monto").oninput = actualizarVistaPreviaDeuda;
+
+    document.getElementById("form-deuda").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("d-edit-id").value;
+      const plataforma = document.getElementById("d-plataforma").value === "Damasco" ? "Damasco" : "Cashea";
+      const fecha = document.getElementById("d-fecha").value;
+      const monto = Math.max(0, Number(document.getElementById("d-monto").value || 0));
+      const nota = document.getElementById("d-nota").value.trim();
+
+      if (!(monto > 0)) return;
+      if (!Array.isArray(db.deudas)) db.deudas = [];
+
+      if (editId) {
+        const target = db.deudas.find((x) => x.id === editId);
+        if (target) {
+          target.plataforma = plataforma;
+          target.fecha = fecha;
+          target.monto = monto;
+          target.nota = nota;
+        }
+      } else {
+        db.deudas.unshift({
+          id: "d_" + Date.now(),
+          plataforma,
+          fecha,
+          monto,
+          nota,
+          pagada: false
+        });
+      }
+
+      guardar();
+      resetDeudaForm();
+      render();
     };
 
     document.getElementById("p-prod").onchange = actualizarVistaPreviaProduccion;
@@ -2357,6 +2703,7 @@
     verificarSesionInicial();
     document.getElementById("p-fecha").valueAsDate = new Date();
     document.getElementById("v-fecha").valueAsDate = new Date();
+    document.getElementById("d-fecha").valueAsDate = new Date();
     addIngRow();
     render();
   </script>
