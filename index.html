@@ -634,25 +634,12 @@
       <button type="button" class="tab active" data-tab="panel">Panel</button>
       <button type="button" class="tab" data-tab="produccion">Producción y Stock</button>
       <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
-      <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco)</button>
       <button type="button" class="tab" data-tab="recetas">Recetas</button>
       <button type="button" class="tab" data-tab="inventario">Insumos</button>
+      <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco)</button>
     </div>
 
-    <div class="kpis" id="kpis"></div>
-
-    <div class="card">
-      <div class="toolbar">
-        <h3 style="margin:0;">Estadísticas de Ventas</h3>
-        <div class="pills">
-          <button type="button" class="pill active" id="btn-sem">Por Semana</button>
-          <button type="button" class="pill" id="btn-mes">Por Mes</button>
-        </div>
-      </div>
-      <div id="stats-list" style="display:grid; gap:8px;"></div>
-    </div>
-
-    <!-- PANEL: CARTA DE PRESENTACIÓN -->
+    <!-- PANEL: SOLO CARTA DE PRESENTACIÓN -->
     <div class="panel active" id="tab-panel">
       <div class="card">
         <h3>Carta de Presentación — Sabor Chantilly</h3>
@@ -730,6 +717,19 @@
 
     <!-- VENTAS -->
     <div class="panel" id="tab-ventas">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0;">Estadísticas de Ventas</h3>
+          <div class="pills">
+            <button type="button" class="pill active" id="btn-sem">Por Semana</button>
+            <button type="button" class="pill" id="btn-mes">Por Mes</button>
+          </div>
+        </div>
+        <div id="stats-list" style="display:grid; gap:8px;"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3 id="venta-form-title">Registrar Venta</h3>
@@ -830,76 +830,6 @@
       </div>
     </div>
 
-    <!-- DEUDAS (CASHEA / DAMASCO) -->
-    <div class="panel" id="tab-deudas">
-      <div class="grid-2">
-        <div class="card">
-          <h3 id="deuda-form-title">Registrar Deuda</h3>
-          <form id="form-deuda">
-            <input type="hidden" id="d-edit-id" value="" />
-            <div class="form-group">
-              <label for="d-plataforma">Plataforma</label>
-              <select id="d-plataforma" required>
-                <option value="Cashea">Cashea</option>
-                <option value="Damasco">Damasco</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="d-fecha">Fecha de pago</label>
-              <input type="date" id="d-fecha" required />
-            </div>
-            <div class="form-group">
-              <label for="d-monto">Monto ($)</label>
-              <input type="number" id="d-monto" step="0.01" min="0.01" placeholder="Ej. 15.00" required />
-              <div class="helper-note" id="d-bs-preview">Equivale a: Bs. 0,00</div>
-            </div>
-            <div class="form-group">
-              <label for="d-nota">Detalle / Cuota (opcional)</label>
-              <input type="text" id="d-nota" placeholder="Ej. Cuota 2, Compra..." />
-            </div>
-            <div class="btn-group-inline">
-              <button type="submit" class="btn btn-primary" style="flex:1;" id="d-submit-btn">Guardar Deuda</button>
-              <button type="button" class="btn btn-secondary" id="d-cancel-btn" style="display:none;">Cancelar</button>
-            </div>
-          </form>
-        </div>
-
-        <div>
-          <div class="card">
-            <h3>Balance: Ganancia - Deudas</h3>
-            <div id="deudas-balance-aviso"></div>
-            <div class="deuda-mini-grid" id="deudas-resumen-mini"></div>
-          </div>
-
-          <div class="card">
-            <div class="toolbar">
-              <h3 style="margin:0;">Listado de Deudas</h3>
-              <div class="pills">
-                <button type="button" class="pill active" data-dp="todas">Todas</button>
-                <button type="button" class="pill" data-dp="cashea">Cashea</button>
-                <button type="button" class="pill" data-dp="damasco">Damasco</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Fecha Pago</th>
-                    <th>Plataforma</th>
-                    <th>Detalle</th>
-                    <th>Monto</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="deudas-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- RECETAS -->
     <div class="panel" id="tab-recetas">
       <div class="grid-2">
@@ -992,6 +922,76 @@
               <thead><tr><th>Producto</th><th>Presentación</th><th>Costo Presentación</th><th>Costo Unitario</th><th>Acciones</th></tr></thead>
               <tbody id="inv-body"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEUDAS (CASHEA / DAMASCO) — ÚLTIMO PANEL -->
+    <div class="panel" id="tab-deudas">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="deuda-form-title">Registrar Deuda</h3>
+          <form id="form-deuda">
+            <input type="hidden" id="d-edit-id" value="" />
+            <div class="form-group">
+              <label for="d-plataforma">Plataforma</label>
+              <select id="d-plataforma" required>
+                <option value="Cashea">Cashea</option>
+                <option value="Damasco">Damasco</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="d-fecha">Fecha de pago</label>
+              <input type="date" id="d-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="d-monto">Monto ($)</label>
+              <input type="number" id="d-monto" step="0.01" min="0.01" placeholder="Ej. 15.00" required />
+              <div class="helper-note" id="d-bs-preview">Equivale a: Bs. 0,00</div>
+            </div>
+            <div class="form-group">
+              <label for="d-nota">Detalle / Cuota (opcional)</label>
+              <input type="text" id="d-nota" placeholder="Ej. Cuota 2, Compra..." />
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="d-submit-btn">Guardar Deuda</button>
+              <button type="button" class="btn btn-secondary" id="d-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>Balance: Ganancia − Deudas</h3>
+            <div id="deudas-balance-aviso"></div>
+            <div class="deuda-mini-grid" id="deudas-resumen-mini"></div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin:0;">Listado de Deudas</h3>
+              <div class="pills">
+                <button type="button" class="pill active" data-dp="todas">Todas</button>
+                <button type="button" class="pill" data-dp="cashea">Cashea</button>
+                <button type="button" class="pill" data-dp="damasco">Damasco</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha Pago</th>
+                    <th>Plataforma</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="deudas-body"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1617,8 +1617,6 @@
         <div class="kpi"><div class="kpi-lbl">Total Vendido</div><div class="kpi-usd">${usd(vendido)}</div><div class="kpi-bs">${bs(vendido)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Por Cobrar</div><div class="kpi-usd">${usd(cobrar)}</div><div class="kpi-bs">${bs(cobrar)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(gan)}</div><div class="kpi-bs">${bs(gan)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Deudas (Cashea/Damasco)</div><div class="kpi-usd">${usd(deudasTotales)}</div><div class="kpi-bs">${bs(deudasTotales)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Ganancia - Deudas</div><div class="kpi-usd" style="color:${balanceNeto >= 0 ? "var(--ok)" : "var(--danger)"};">${usd(balanceNeto)}</div><div class="kpi-bs">${bs(balanceNeto)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Stock Disponible</div><div class="kpi-usd">${stockTotal} und.</div><div class="kpi-bs">${db.recetas.length} producto(s)</div></div>
       `;
 
