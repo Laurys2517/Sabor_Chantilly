@@ -533,6 +533,7 @@
     .badge-danger { background: #fdebec; color: var(--danger); }
     .badge-cashea { background: #eef4ff; color: #2457a6; }
     .badge-damasco { background: #fff1f7; color: #a63464; }
+    .badge-extras { background: #f3ecff; color: #5c2d91; }
     .sub-bs { display: block; font-size: 11px; color: var(--muted); }
     .ing-row { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 6px; margin-bottom: 6px; }
     .btn-group-inline { display: flex; gap: 6px; margin-top: 8px; }
@@ -606,7 +607,7 @@
     }
     .deuda-mini-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -627,6 +628,10 @@
       font-weight: 800;
       margin-top: 2px;
     }
+    .card-extras {
+      background: #fdfaff;
+      border-color: #e3d4f7;
+    }
     .card-pagadas {
       background: #fafcfb;
       border-color: #d8ece2;
@@ -636,6 +641,14 @@
       font-weight: 700;
       color: var(--ok);
       background: #e6f6ee;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .extras-total-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c2d91;
+      background: #f3ecff;
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -712,7 +725,7 @@
       <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
       <button type="button" class="tab" data-tab="recetas">Recetas</button>
       <button type="button" class="tab" data-tab="inventario">Insumos</button>
-      <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco)</button>
+      <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco / Extras)</button>
     </div>
 
     <!-- PANEL: SOLO CARTA DE PRESENTACIÓN -->
@@ -937,7 +950,10 @@
         </div>
 
         <div class="card">
-          <h3>Costos y Ganancias</h3>
+          <div class="toolbar">
+            <h3 style="margin:0;">Costos y Ganancias</h3>
+            <button type="button" class="btn btn-secondary" id="btn-copiar-el-tigre" title="Copiar recetas e insumos desde Sede El Tigre">📋 Copiar recetas e insumos desde El Tigre</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1003,7 +1019,7 @@
       </div>
     </div>
 
-    <!-- DEUDAS (CASHEA / DAMASCO) — ÚLTIMO PANEL -->
+    <!-- DEUDAS (CASHEA / DAMASCO / EXTRAS) — ÚLTIMO PANEL -->
     <div class="panel" id="tab-deudas">
       <div class="grid-2">
         <div class="card">
@@ -1011,10 +1027,11 @@
           <form id="form-deuda">
             <input type="hidden" id="d-edit-id" value="" />
             <div class="form-group">
-              <label for="d-plataforma">Plataforma</label>
+              <label for="d-plataforma">Tipo / Plataforma</label>
               <select id="d-plataforma" required>
                 <option value="Cashea">Cashea</option>
                 <option value="Damasco">Damasco</option>
+                <option value="Extras">Extras (Internet, mecánico, etc.)</option>
               </select>
             </div>
             <div class="form-group">
@@ -1027,8 +1044,8 @@
               <div class="helper-note" id="d-bs-preview">Equivale a: Bs. 0,00</div>
             </div>
             <div class="form-group">
-              <label for="d-nota">Detalle / Cuota (opcional)</label>
-              <input type="text" id="d-nota" placeholder="Ej. Cuota 2, Compra..." />
+              <label for="d-nota">Detalle / Concepto (opcional)</label>
+              <input type="text" id="d-nota" placeholder="Ej. Internet, Mecánico, Cuota 2..." />
             </div>
             <div class="btn-group-inline">
               <button type="submit" class="btn btn-primary" style="flex:1;" id="d-submit-btn">Guardar Deuda</button>
@@ -1046,11 +1063,12 @@
 
           <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Deudas Pendientes (por fecha)</h3>
+              <h3 style="margin:0;">Deudas Pendientes (Cashea / Damasco)</h3>
               <div class="pills">
                 <button type="button" class="pill active" data-dp="todas">Todas</button>
                 <button type="button" class="pill" data-dp="cashea">Cashea</button>
                 <button type="button" class="pill" data-dp="damasco">Damasco</button>
+                <button type="button" class="pill" data-dp="extras">Extras</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -1066,6 +1084,28 @@
                   </tr>
                 </thead>
                 <tbody id="deudas-pendientes-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-extras">
+            <div class="toolbar">
+              <h3 style="margin:0;">Deudas Extras Pendientes (Internet, Mecánico, etc.)</h3>
+              <span class="extras-total-pill" id="deudas-extras-resumen">0 extras · $0.00</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha Pago</th>
+                    <th>Tipo</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="deudas-extras-body"></tbody>
               </table>
             </div>
           </div>
@@ -1201,6 +1241,13 @@
       });
     }
 
+    function normalizarPlataformaDeuda(raw) {
+      const p = String(raw || "Cashea").trim().toLowerCase();
+      if (p.includes("damasco")) return "Damasco";
+      if (p.includes("extra")) return "Extras";
+      return "Cashea";
+    }
+
     const VACIO = {
       tasa: 928.5454,
       tasaFecha: "2026-11-30",
@@ -1275,8 +1322,7 @@
         : [];
       const deuds = Array.isArray(rawObj.deudas)
         ? rawObj.deudas.map((d) => {
-            const platRaw = String(d.plataforma || "Cashea").toLowerCase();
-            const plataforma = platRaw.includes("damasco") ? "Damasco" : "Cashea";
+            const plataforma = normalizarPlataformaDeuda(d.plataforma);
             return {
               ...d,
               id: d.id || ("d_" + Math.random().toString(36).slice(2, 9)),
@@ -1342,6 +1388,83 @@
         }
       }
       return JSON.parse(JSON.stringify(VACIO));
+    }
+
+    async function obtenerDatosOrigenElTigre() {
+      if (sedeActiva === "el_tigre") {
+        return normalizarDatos(db, "el_tigre");
+      }
+      try {
+        const snap = await get(refSedeFirebase("el_tigre"));
+        if (snap.exists()) {
+          const remoto = normalizarDatos(snap.val(), "el_tigre");
+          localStorage.setItem(keySedeLocal("el_tigre"), JSON.stringify(remoto));
+          return remoto;
+        }
+      } catch (e) {}
+      return cargarDatosDeSede("el_tigre");
+    }
+
+    async function copiarRecetasEInsumosDesdeElTigre() {
+      if (sedeActiva === "el_tigre") {
+        alert("Ya estás en Sede El Tigre. Cambia a Sede Maracay para copiar las recetas e insumos allá.");
+        return;
+      }
+
+      const origen = await obtenerDatosOrigenElTigre();
+      const invOrigen = Array.isArray(origen.inventario) ? origen.inventario : [];
+      const recOrigen = Array.isArray(origen.recetas) ? origen.recetas : [];
+
+      if (!invOrigen.length && !recOrigen.length) {
+        alert("No se encontraron recetas ni insumos en Sede El Tigre para copiar.");
+        return;
+      }
+
+      const yaTieneAlgo = (db.inventario && db.inventario.length > 0) || (db.recetas && db.recetas.length > 0);
+      if (yaTieneAlgo) {
+        const ok = confirm("Sede Maracay ya tiene insumos o recetas. ¿Deseas reemplazarlos con los de Sede El Tigre?");
+        if (!ok) return;
+      }
+
+      const mapaIdInsumo = new Map();
+      const nuevoInventario = invOrigen.map((item, idx) => {
+        const nuevoId = `i_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+        if (item.id) mapaIdInsumo.set(item.id, nuevoId);
+        return {
+          ...item,
+          id: nuevoId
+        };
+      });
+
+      const cfgDestino = SEDES[sedeActiva] || SEDES.maracay;
+      const nuevasRecetas = recOrigen.map((rec, idx) => {
+        let precioAjustado = Number(rec.precio ?? 0);
+        const nombreLimpio = normalizarCliente(rec.nombre);
+        if (nombreLimpio.includes("imposible") && Math.abs(precioAjustado - 5.0) < 0.009) {
+          precioAjustado = cfgDestino.precioImposible;
+        }
+
+        const nuevosIngs = (rec.ings || [])
+          .map((ing) => ({
+            id: mapaIdInsumo.get(ing.id) || ing.id,
+            cant: Math.max(1, Math.round(Number(ing.cant || 1)))
+          }))
+          .filter((ing) => ing.id);
+
+        return {
+          ...rec,
+          id: `r_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          precio: precioAjustado,
+          ings: nuevosIngs
+        };
+      });
+
+      db.inventario = nuevoInventario;
+      db.recetas = nuevasRecetas;
+      await guardar(true);
+      reiniciarFormulariosSede();
+      render();
+      alert(`Se copiaron ${nuevoInventario.length} insumo(s) y ${nuevasRecetas.length} receta(s) desde Sede El Tigre a ${cfgDestino.nombre}.`);
     }
 
     function tieneContenidoReal(obj) {
@@ -1435,7 +1558,7 @@
 
     function totalDeudasPlataforma(plataforma) {
       return (db.deudas || [])
-        .filter((d) => !d.pagada && d.plataforma === plataforma)
+        .filter((d) => !d.pagada && normalizarPlataformaDeuda(d.plataforma) === plataforma)
         .reduce((s, d) => s + Number(d.monto || 0), 0);
     }
 
@@ -1491,7 +1614,7 @@
       document.getElementById("tab-deudas").classList.add("active");
 
       document.getElementById("d-edit-id").value = d.id;
-      document.getElementById("d-plataforma").value = d.plataforma === "Damasco" ? "Damasco" : "Cashea";
+      document.getElementById("d-plataforma").value = normalizarPlataformaDeuda(d.plataforma);
       document.getElementById("d-fecha").value = d.fecha || "";
       document.getElementById("d-monto").value = Number(d.monto || 0).toFixed(2);
       document.getElementById("d-nota").value = d.nota || "";
@@ -1781,6 +1904,10 @@
       document.querySelectorAll(".sede-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.sede === sedeActiva);
       });
+      const btnCopiar = document.getElementById("btn-copiar-el-tigre");
+      if (btnCopiar) {
+        btnCopiar.style.display = sedeActiva === "maracay" ? "inline-block" : "none";
+      }
     }
 
     function render() {
@@ -1833,8 +1960,16 @@
       renderInventario();
     }
 
+    function badgePlataforma(plat) {
+      const norm = normalizarPlataformaDeuda(plat);
+      if (norm === "Damasco") return "badge-damasco";
+      if (norm === "Extras") return "badge-extras";
+      return "badge-cashea";
+    }
+
     function construirFilaDeuda(d, proximaPendienteId) {
-      const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
+      const plat = normalizarPlataformaDeuda(d.plataforma);
+      const platBadge = badgePlataforma(plat);
       const estBadge = d.pagada ? "badge-ok" : "badge-warn";
       const esProxima = !d.pagada && proximaPendienteId === d.id;
       const accionPagoTxt = d.pagada ? "Reabrir" : "Ya pagué";
@@ -1845,7 +1980,7 @@
             <strong>${formatearDMA(d.fecha)}</strong>
             ${esProxima ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Próxima a vencer</span>` : ""}
           </td>
-          <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
+          <td><span class="badge ${platBadge}">${plat}</span></td>
           <td>${d.nota ? d.nota : `<span style="color:var(--muted);">—</span>`}</td>
           <td><strong>${usd(d.monto)}</strong><span class="sub-bs">${bs(d.monto)}</span></td>
           <td><span class="badge ${estBadge}">${d.pagada ? "Pagada" : "Pendiente"}</span></td>
@@ -1863,12 +1998,13 @@
     function renderDeudasPanel(gan, deudasTotales, balanceNeto) {
       const casheaTotal = totalDeudasPlataforma("Cashea");
       const damascoTotal = totalDeudasPlataforma("Damasco");
+      const extrasTotal = totalDeudasPlataforma("Extras");
       const cubre = balanceNeto >= 0;
 
       const ordenadasGlobales = deudasOrdenadasPorFecha(db.deudas || []);
       const proximaPendiente = ordenadasGlobales.find((d) => !d.pagada);
       const detalleProxima = proximaPendiente
-        ? ` · Próxima pendiente: <strong>${formatearDMA(proximaPendiente.fecha)}</strong> (${proximaPendiente.plataforma} ${usd(proximaPendiente.monto)})`
+        ? ` · Próxima pendiente: <strong>${formatearDMA(proximaPendiente.fecha)}</strong> (${normalizarPlataformaDeuda(proximaPendiente.plataforma)} ${usd(proximaPendiente.monto)})`
         : " · Sin deudas pendientes por vencer";
 
       document.getElementById("deudas-balance-aviso").innerHTML = `
@@ -1908,21 +2044,41 @@
           <div class="deuda-mini-usd">${usd(damascoTotal)}</div>
           <span class="sub-bs">${bs(damascoTotal)}</span>
         </div>
+        <div class="deuda-mini-box">
+          <div class="deuda-mini-lbl">Extras Pend.</div>
+          <div class="deuda-mini-usd">${usd(extrasTotal)}</div>
+          <span class="sub-bs">${bs(extrasTotal)}</span>
+        </div>
       `;
 
       const filtradasPorPlat = ordenadasGlobales.filter((d) => {
-        if (filtroDeudaPlat === "cashea") return d.plataforma === "Cashea";
-        if (filtroDeudaPlat === "damasco") return d.plataforma === "Damasco";
+        const plat = normalizarPlataformaDeuda(d.plataforma);
+        if (filtroDeudaPlat === "cashea") return plat === "Cashea";
+        if (filtroDeudaPlat === "damasco") return plat === "Damasco";
+        if (filtroDeudaPlat === "extras") return plat === "Extras";
         return true;
       });
 
-      const pendientes = filtradasPorPlat.filter((d) => !d.pagada);
+      const pendientesComercio = filtradasPorPlat.filter(
+        (d) => !d.pagada && normalizarPlataformaDeuda(d.plataforma) !== "Extras"
+      );
+      const pendientesExtras = ordenadasGlobales.filter(
+        (d) => !d.pagada && normalizarPlataformaDeuda(d.plataforma) === "Extras"
+      );
       const pagadas = filtradasPorPlat.filter((d) => d.pagada);
       const proximaId = proximaPendiente ? proximaPendiente.id : "";
 
-      document.getElementById("deudas-pendientes-body").innerHTML = pendientes.length
-        ? pendientes.map((d) => construirFilaDeuda(d, proximaId)).join("")
-        : `<tr><td colspan="6" style="color:var(--muted);">¡Al día! No tienes deudas pendientes en este filtro.</td></tr>`;
+      document.getElementById("deudas-pendientes-body").innerHTML = pendientesComercio.length
+        ? pendientesComercio.map((d) => construirFilaDeuda(d, proximaId)).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No hay deudas de Cashea / Damasco pendientes en este filtro.</td></tr>`;
+
+      const extrasMonto = pendientesExtras.reduce((s, d) => s + Number(d.monto || 0), 0);
+      document.getElementById("deudas-extras-resumen").textContent =
+        `${pendientesExtras.length} extra(s) · ${usd(extrasMonto)} (${bs(extrasMonto)})`;
+
+      document.getElementById("deudas-extras-body").innerHTML = pendientesExtras.length
+        ? pendientesExtras.map((d) => construirFilaDeuda(d, proximaId)).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No hay deudas extras pendientes (ej. internet, mecánico).</td></tr>`;
 
       const totalPagadasMonto = pagadas.reduce((s, d) => s + Number(d.monto || 0), 0);
       document.getElementById("deudas-pagadas-resumen").textContent =
@@ -2612,6 +2768,7 @@
     /* EVENTOS DE LA APP */
     document.getElementById("btn-sede-el-tigre").onclick = () => cambiarSede("el_tigre");
     document.getElementById("btn-sede-maracay").onclick = () => cambiarSede("maracay");
+    document.getElementById("btn-copiar-el-tigre").onclick = copiarRecetasEInsumosDesdeElTigre;
 
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
@@ -2763,7 +2920,7 @@
     document.getElementById("form-deuda").onsubmit = (e) => {
       e.preventDefault();
       const editId = document.getElementById("d-edit-id").value;
-      const plataforma = document.getElementById("d-plataforma").value === "Damasco" ? "Damasco" : "Cashea";
+      const plataforma = normalizarPlataformaDeuda(document.getElementById("d-plataforma").value);
       const fecha = document.getElementById("d-fecha").value;
       const monto = Math.max(0, Number(document.getElementById("d-monto").value || 0));
       const nota = document.getElementById("d-nota").value.trim();
