@@ -588,6 +588,18 @@
       font-weight: 800;
       margin-top: 2px;
     }
+    .card-pagadas {
+      background: #fafcfb;
+      border-color: #d8ece2;
+    }
+    .pagadas-total-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok);
+      background: #e6f6ee;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
@@ -990,7 +1002,7 @@
 
           <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Listado de Deudas (por fecha)</h3>
+              <h3 style="margin:0;">Deudas Pendientes (por fecha)</h3>
               <div class="pills">
                 <button type="button" class="pill active" data-dp="todas">Todas</button>
                 <button type="button" class="pill" data-dp="cashea">Cashea</button>
@@ -1009,7 +1021,29 @@
                     <th>Acciones</th>
                   </tr>
                 </thead>
-                <tbody id="deudas-body"></tbody>
+                <tbody id="deudas-pendientes-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-pagadas">
+            <div class="toolbar">
+              <h3 style="margin:0;">Deudas Pagadas</h3>
+              <span class="pagadas-total-pill" id="deudas-pagadas-resumen">0 pagadas · $0.00</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fecha Pago</th>
+                    <th>Plataforma</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="deudas-pagadas-body"></tbody>
               </table>
             </div>
           </div>
@@ -1086,7 +1120,6 @@
       return "";
     }
 
-    // Formato D/M/A para visualización (mantiene ISO AAAA-MM-DD internamente)
     function formatearDMA(isoDate) {
       if (!isoDate) return "—";
       const match = String(isoDate).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -1668,6 +1701,33 @@
       renderInventario();
     }
 
+    function construirFilaDeuda(d, proximaPendienteId) {
+      const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
+      const estBadge = d.pagada ? "badge-ok" : "badge-warn";
+      const esProxima = !d.pagada && proximaPendienteId === d.id;
+      const accionPagoTxt = d.pagada ? "Reabrir" : "Ya pagué";
+      const accionPagoTitle = d.pagada ? "Devolver esta deuda a pendientes" : "Marcar esta deuda como pagada";
+      return `
+        <tr>
+          <td>
+            <strong>${formatearDMA(d.fecha)}</strong>
+            ${esProxima ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Próxima a vencer</span>` : ""}
+          </td>
+          <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
+          <td>${d.nota ? d.nota : `<span style="color:var(--muted);">—</span>`}</td>
+          <td><strong>${usd(d.monto)}</strong><span class="sub-bs">${bs(d.monto)}</span></td>
+          <td><span class="badge ${estBadge}">${d.pagada ? "Pagada" : "Pendiente"}</span></td>
+          <td>
+            <div class="acciones-venta">
+              <button type="button" class="btn ${d.pagada ? "btn-secondary" : "btn-ok"}" onclick="togglePagoDeuda('${d.id}')" title="${accionPagoTitle}">${accionPagoTxt}</button>
+              <button type="button" class="btn btn-warn" onclick="editarDeuda('${d.id}')">Editar</button>
+              <button type="button" class="btn btn-danger" onclick="delDeuda('${d.id}')">✕</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
     function renderDeudasPanel(gan, deudasTotales, balanceNeto) {
       const casheaTotal = totalDeudasPlataforma("Cashea");
       const damascoTotal = totalDeudasPlataforma("Damasco");
@@ -1689,7 +1749,7 @@
                   : "⚠️ Mi ganancia aún no cubre las deudas"}
               </strong>
               <div class="deuda-banner-formula">
-                Mi ganancia estimada (${usd(gan)}) − Total deudas (${usd(deudasTotales)})${detalleProxima}
+                Mi ganancia estimada (${usd(gan)}) − Deudas pendientes (${usd(deudasTotales)})${detalleProxima}
               </div>
             </div>
             <div class="deuda-banner-valor" style="color:${cubre ? "var(--ok)" : "var(--danger)"};">
@@ -1702,56 +1762,43 @@
 
       document.getElementById("deudas-resumen-mini").innerHTML = `
         <div class="deuda-mini-box">
-          <div class="deuda-mini-lbl">Total Deudas</div>
+          <div class="deuda-mini-lbl">Pendiente Total</div>
           <div class="deuda-mini-usd">${usd(deudasTotales)}</div>
           <span class="sub-bs">${bs(deudasTotales)}</span>
         </div>
         <div class="deuda-mini-box">
-          <div class="deuda-mini-lbl">Cashea</div>
+          <div class="deuda-mini-lbl">Cashea Pend.</div>
           <div class="deuda-mini-usd">${usd(casheaTotal)}</div>
           <span class="sub-bs">${bs(casheaTotal)}</span>
         </div>
         <div class="deuda-mini-box">
-          <div class="deuda-mini-lbl">Damasco</div>
+          <div class="deuda-mini-lbl">Damasco Pend.</div>
           <div class="deuda-mini-usd">${usd(damascoTotal)}</div>
           <span class="sub-bs">${bs(damascoTotal)}</span>
         </div>
       `;
 
-      const lista = ordenadasGlobales.filter((d) => {
+      const filtradasPorPlat = ordenadasGlobales.filter((d) => {
         if (filtroDeudaPlat === "cashea") return d.plataforma === "Cashea";
         if (filtroDeudaPlat === "damasco") return d.plataforma === "Damasco";
         return true;
       });
 
-      document.getElementById("deudas-body").innerHTML = lista.length
-        ? lista.map((d) => {
-            const platBadge = d.plataforma === "Damasco" ? "badge-damasco" : "badge-cashea";
-            const estBadge = d.pagada ? "badge-ok" : "badge-warn";
-            const esProxima = proximaPendiente && proximaPendiente.id === d.id && !d.pagada;
-            const accionPagoTxt = d.pagada ? "Reabrir" : "Ya pagué";
-            const accionPagoTitle = d.pagada ? "Marcar esta deuda como pendiente" : "Marcar esta deuda como pagada";
-            return `
-              <tr>
-                <td>
-                  <strong>${formatearDMA(d.fecha)}</strong>
-                  ${esProxima ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Próxima a vencer</span>` : ""}
-                </td>
-                <td><span class="badge ${platBadge}">${d.plataforma}</span></td>
-                <td>${d.nota ? d.nota : `<span style="color:var(--muted);">—</span>`}</td>
-                <td><strong>${usd(d.monto)}</strong><span class="sub-bs">${bs(d.monto)}</span></td>
-                <td><span class="badge ${estBadge}">${d.pagada ? "Pagada" : "Pendiente"}</span></td>
-                <td>
-                  <div class="acciones-venta">
-                    <button type="button" class="btn btn-ok" onclick="togglePagoDeuda('${d.id}')" title="${accionPagoTitle}">${accionPagoTxt}</button>
-                    <button type="button" class="btn btn-warn" onclick="editarDeuda('${d.id}')">Editar</button>
-                    <button type="button" class="btn btn-danger" onclick="delDeuda('${d.id}')">✕</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="6" style="color:var(--muted);">No hay deudas registradas en este filtro.</td></tr>`;
+      const pendientes = filtradasPorPlat.filter((d) => !d.pagada);
+      const pagadas = filtradasPorPlat.filter((d) => d.pagada);
+      const proximaId = proximaPendiente ? proximaPendiente.id : "";
+
+      document.getElementById("deudas-pendientes-body").innerHTML = pendientes.length
+        ? pendientes.map((d) => construirFilaDeuda(d, proximaId)).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">¡Al día! No tienes deudas pendientes en este filtro.</td></tr>`;
+
+      const totalPagadasMonto = pagadas.reduce((s, d) => s + Number(d.monto || 0), 0);
+      document.getElementById("deudas-pagadas-resumen").textContent =
+        `${pagadas.length} pagada(s) · ${usd(totalPagadasMonto)} (${bs(totalPagadasMonto)})`;
+
+      document.getElementById("deudas-pagadas-body").innerHTML = pagadas.length
+        ? pagadas.map((d) => construirFilaDeuda(d, "")).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">Aún no hay deudas marcadas como pagadas.</td></tr>`;
     }
 
     function renderSelectProdProduccion() {
