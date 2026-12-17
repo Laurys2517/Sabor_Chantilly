@@ -952,10 +952,7 @@
         <div class="card">
           <div class="toolbar">
             <h3 style="margin:0;">Costos y Ganancias</h3>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" class="btn btn-secondary" id="btn-copiar-recetas" title="Trae recetas nuevas de la otra sede sin modificar tus recetas actuales ni precios de insumos">📋 Traer recetas</button>
-              <button type="button" class="btn btn-secondary" id="btn-copiar-insumos" title="Agrega solo los insumos que no tienes desde la otra sede, sin modificar tus insumos actuales">🥚 Traer insumos que faltan</button>
-            </div>
+            <button type="button" class="btn btn-secondary" id="btn-copiar-recetas" title="Trae recetas nuevas de la otra sede sin modificar tus recetas actuales ni precios de insumos">📋 Traer recetas</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -1011,7 +1008,10 @@
         </div>
 
         <div class="card">
-          <h3>Lista de Insumos y Costo Unitario</h3>
+          <div class="toolbar">
+            <h3 style="margin:0;">Lista de Insumos y Costo Unitario</h3>
+            <button type="button" class="btn btn-secondary" id="btn-copiar-insumos" title="Agrega solo los insumos que no tienes desde la otra sede, sin modificar tus insumos actuales">🥚 Traer insumos que faltan</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Producto</th><th>Presentación</th><th>Costo Presentación</th><th>Costo Unitario</th><th>Acciones</th></tr></thead>
