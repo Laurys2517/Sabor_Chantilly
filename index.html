@@ -47,7 +47,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* PANTALLA DE ACCESO */
     #auth-overlay {
       position: fixed;
       inset: 0;
@@ -59,9 +58,7 @@
       padding: 18px;
     }
 
-    #auth-overlay.hidden {
-      display: none;
-    }
+    #auth-overlay.hidden { display: none; }
 
     .auth-card {
       width: 100%;
@@ -97,16 +94,8 @@
       display: block;
     }
 
-    .auth-card h2 {
-      margin: 0 0 6px;
-      font-size: 21px;
-    }
-
-    .auth-card p {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .auth-card h2 { margin: 0 0 6px; font-size: 21px; }
+    .auth-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
 
     .auth-card input {
       width: 100%;
@@ -182,10 +171,7 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .sede-btn.active {
-      background: var(--primary-dark);
-      color: #fff;
-    }
+    .sede-btn.active { background: var(--primary-dark); color: #fff; }
 
     .sede-badge {
       display: inline-flex;
@@ -219,11 +205,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .logo-circle {
       width: 96px;
@@ -240,10 +222,7 @@
     }
 
     @media (max-width: 600px) {
-      .logo-circle {
-        width: 78px;
-        height: 78px;
-      }
+      .logo-circle { width: 78px; height: 78px; }
     }
 
     .logo-circle img {
@@ -265,18 +244,8 @@
     }
 
     .logo-circle.missing .logo-txt { display: block; }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 24px;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand h1 { margin: 0; font-size: 24px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .rate-box {
       display: flex;
@@ -328,18 +297,8 @@
     .btn-warn { background: #fff4e4; color: var(--warn); padding: 5px 9px; font-size: 12px; }
     .btn-danger { background: #fdebec; color: var(--danger); padding: 5px 9px; font-size: 12px; }
 
-    .container {
-      max-width: 1200px;
-      margin: 18px auto 40px;
-      padding: 0 18px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .container { max-width: 1200px; margin: 18px auto 40px; padding: 0 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
     .tab {
       background: var(--surface);
@@ -351,11 +310,7 @@
       color: var(--muted);
     }
 
-    .tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .kpis {
       display: grid;
@@ -454,41 +409,12 @@
       .carta-media img { animation: none; }
     }
 
-    .carta-fallback {
-      text-align: center;
-      padding: 14px;
-      color: var(--ink);
-    }
-
-    .carta-fallback strong {
-      display: block;
-      font-size: 15px;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-
+    .carta-fallback { text-align: center; padding: 14px; color: var(--ink); }
+    .carta-fallback strong { display: block; font-size: 15px; color: var(--primary-dark); margin-bottom: 4px; }
     .carta-body { padding: 12px 14px; }
-
-    .carta-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .carta-precio {
-      font-weight: 800;
-      color: var(--primary-dark);
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .carta-desc {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0;
-    }
+    .carta-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .carta-precio { font-weight: 800; color: var(--primary-dark); font-size: 14px; white-space: nowrap; }
+    .carta-desc { font-size: 12px; color: var(--muted); margin: 0; }
 
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
@@ -503,10 +429,9 @@
     }
 
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: var(--surface-soft); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 
     .panel { display: none; }
@@ -534,12 +459,7 @@
     }
     .pill.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
 
-    .stat-row {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
+    .stat-row { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
     .stat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
     .stat-track { height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; }
     .stat-fill { height: 100%; background: var(--primary); border-radius: 999px; }
@@ -556,12 +476,7 @@
     .btn-group-inline { display: flex; gap: 6px; margin-top: 8px; }
     .acciones-venta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
-    .search-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .search-box { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .search-box input {
       flex: 1;
       min-width: 160px;
@@ -572,6 +487,7 @@
       color: var(--ink);
       background: #fff;
     }
+
     .cliente-resumen-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -579,6 +495,7 @@
       padding: 12px;
       margin-bottom: 10px;
     }
+
     .cliente-resumen-top {
       display: flex;
       flex-wrap: wrap;
@@ -586,11 +503,21 @@
       align-items: center;
       gap: 10px;
     }
-    .helper-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
+
+    .cliente-resumen-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
+
+    .helper-note { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     .deuda-banner {
       border-radius: 14px;
@@ -599,66 +526,33 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
     }
-    .deuda-banner.ok {
-      background: #eefaf3;
-      border-color: #bfe8d1;
-    }
-    .deuda-banner.alerta {
-      background: #fff3f5;
-      border-color: #f6c6ce;
-    }
-    .deuda-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .deuda-banner-formula {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .deuda-banner-valor {
-      text-align: right;
-      font-size: 20px;
-      font-weight: 800;
-    }
+    .deuda-banner.ok { background: #eefaf3; border-color: #bfe8d1; }
+    .deuda-banner.alerta { background: #fff3f5; border-color: #f6c6ce; }
+    .deuda-banner-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .deuda-banner-formula { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .deuda-banner-valor { text-align: right; font-size: 20px; font-weight: 800; }
+
     .deuda-mini-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
+
     .deuda-mini-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
     }
-    .deuda-mini-lbl {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .deuda-mini-usd {
-      font-size: 17px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-    .card-extras {
-      background: #fdfaff;
-      border-color: #e3d4f7;
-    }
-    .card-pagadas {
-      background: #fafcfb;
-      border-color: #d8ece2;
-    }
-    .card-perdidas {
-      background: #fff9f9;
-      border-color: #f3c8cf;
-    }
+
+    .deuda-mini-lbl { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .deuda-mini-usd { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .card-extras { background: #fdfaff; border-color: #e3d4f7; }
+    .card-pagadas { background: #fafcfb; border-color: #d8ece2; }
+    .card-perdidas { background: #fff9f9; border-color: #f3c8cf; }
+
     .pagadas-total-pill {
       font-size: 12px;
       font-weight: 700;
@@ -667,6 +561,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+
     .extras-total-pill {
       font-size: 12px;
       font-weight: 700;
@@ -675,6 +570,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+
     .perdidas-total-pill {
       font-size: 12px;
       font-weight: 700;
@@ -683,6 +579,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+
     .month-select {
       padding: 7px 10px;
       border-radius: 9px;
@@ -695,7 +592,6 @@
   </style>
 </head>
 <body>
-  <!-- PANTALLA DE CLAVE -->
   <div id="auth-overlay">
     <form class="auth-card" id="auth-form">
       <div class="auth-logo">
@@ -769,7 +665,7 @@
       <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco / Extras)</button>
     </div>
 
-    <!-- PANEL: SOLO CARTA DE PRESENTACIÓN -->
+    <!-- PANEL -->
     <div class="panel active" id="tab-panel">
       <div class="card">
         <h3 id="carta-titulo-sede">Carta de Presentación — Sede El Tigre</h3>
@@ -947,46 +843,43 @@
         </div>
 
         <div>
-          <div class="card">
-            <h3>Buscar Cliente y Ver Deuda Total</h3>
-            <div class="search-box">
-              <input
-                type="text"
-                id="buscar-cliente-input"
-                list="clientes-sugeridos"
-                placeholder="Escribe o elige el nombre del cliente (ej. Omar, Nelson)..."
-              />
-              <button type="button" class="btn btn-primary" id="btn-buscar-cliente">Buscar</button>
-              <button type="button" class="btn btn-secondary" id="btn-limpiar-busqueda">Limpiar</button>
-            </div>
-            <div id="busqueda-cliente-resultado"></div>
-          </div>
-
-          <div class="card">
-            <h3>Total por Cliente (Deudas Acumuladas)</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Cliente</th><th>Compras Pend.</th><th>Rango de Fechas</th><th>Deuda Total</th><th>Acciones</th></tr>
-                </thead>
-                <tbody id="clientes-deudas-body"></tbody>
-              </table>
-            </div>
-          </div>
-
+          <!-- LISTA UNIFICADA: VENTAS, CRÉDITOS Y DEUDAS ACUMULADAS POR CLIENTE -->
           <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Ventas y Créditos</h3>
+              <h3 style="margin:0;">Ventas, Créditos y Deudas por Cliente</h3>
               <div class="pills">
                 <button type="button" class="pill active" data-f="todas">Todas</button>
                 <button type="button" class="pill" data-f="cred">Créditos</button>
                 <button type="button" class="pill" data-f="pag">Pagadas</button>
               </div>
             </div>
+
+            <div class="search-box">
+              <input
+                type="text"
+                id="buscar-cliente-input"
+                list="clientes-sugeridos"
+                placeholder="Buscar cliente (ej. Omar, Nelson)..."
+              />
+              <button type="button" class="btn btn-primary" id="btn-buscar-cliente">Buscar</button>
+              <button type="button" class="btn btn-secondary" id="btn-limpiar-busqueda">Limpiar</button>
+            </div>
+
+            <div id="busqueda-cliente-resultado"></div>
+
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Cliente y Deuda Acum.</th>
+                    <th>Producto</th>
+                    <th>Cant.</th>
+                    <th>Total</th>
+                    <th>Saldo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
                 </thead>
                 <tbody id="ventas-body"></tbody>
               </table>
@@ -1169,7 +1062,7 @@
       </div>
     </div>
 
-    <!-- DEUDAS (CASHEA / DAMASCO / EXTRAS) — ÚLTIMO PANEL -->
+    <!-- DEUDAS -->
     <div class="panel" id="tab-deudas">
       <div class="grid-2">
         <div class="card">
@@ -1285,8 +1178,7 @@
       </div>
     </div>
   </main>
-
-  <script type="module">
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
@@ -1478,7 +1370,8 @@
               prodNombre: v.prodNombre || v.productoNombre || "",
               cant,
               precioUnit,
-              total
+              total,
+              incobrable: Boolean(v.incobrable)
             };
           })
         : [];
@@ -1645,20 +1538,14 @@
               const insOrigen = invOrigen.find((x) => normalizarCliente(x.nombre) === nombreIng);
               if (insOrigen) {
                 idDestino = `i_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
-                db.inventario.push({
-                  ...insOrigen,
-                  id: idDestino
-                });
+                db.inventario.push({ ...insOrigen, id: idDestino });
                 mapaNombreAIdDestino.set(nombreIng, idDestino);
                 insumosFaltantesAgregados += 1;
               }
             }
 
             return idDestino
-              ? {
-                  id: idDestino,
-                  cant: Math.max(1, Math.round(Number(ing.cant || 1)))
-                }
+              ? { id: idDestino, cant: Math.max(1, Math.round(Number(ing.cant || 1))) }
               : null;
           })
           .filter(Boolean);
@@ -1758,6 +1645,7 @@
     let consultaCliente = "";
     let aplicandoRemoto = false;
     let unsubscribeSede = null;
+    let autoTasaEjecutada = false;
 
     function actualizarEstadoSync(texto, color = "var(--muted)") {
       const el = document.getElementById("sync-status");
@@ -1808,6 +1696,7 @@
     }
 
     function gananciaRealVenta(v) {
+      if (v.incobrable) return 0;
       const cant = Number(v.cant || 0);
       const totalReal = Number(v.total || 0);
       const r = db.recetas.find((x) => x.id === v.prodId);
@@ -2078,6 +1967,24 @@
       return mejor;
     }
 
+    async function actualizarTasaBCVAlAbrir() {
+      if (autoTasaEjecutada) return;
+      autoTasaEjecutada = true;
+      const res = await consultarTasaBCV();
+      if (!res || !(res.tasa > 0)) return;
+
+      const nuevaFecha = res.fecha || db.tasaFecha || fechaHoyIso();
+      const cambioTasa = Math.abs(Number(db.tasa || 0) - res.tasa) > 0.00001;
+      const cambioFecha = res.fecha && res.fecha !== db.tasaFecha;
+
+      if (cambioTasa || cambioFecha) {
+        db.tasa = res.tasa;
+        db.tasaFecha = nuevaFecha;
+        await guardar(true);
+        render();
+      }
+    }
+
     function resetProdForm() {
       document.getElementById("p-edit-id").value = "";
       document.getElementById("prod-form-title").textContent = "Registrar Producción";
@@ -2293,7 +2200,7 @@
         const g = map.get(ym);
         g.und += Number(v.cant || 0);
         g.vendido += Number(v.total || 0);
-        g.cobrar += Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+        g.cobrar += v.incobrable ? 0 : Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
         g.gan += gananciaRealVenta(v);
       });
 
@@ -2380,6 +2287,38 @@
       }).join("");
     }
 
+    function obtenerResumenDeudasPorCliente() {
+      const mapa = new Map();
+      (db.ventas || []).forEach((v) => {
+        if (v.incobrable) return;
+        const saldo = Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+        if (saldo <= 0.009) return;
+        const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
+        const clave = normalizarCliente(nombreMostrar);
+        if (!mapa.has(clave)) {
+          mapa.set(clave, {
+            clave,
+            cliente: nombreMostrar,
+            cantidadCompras: 0,
+            totalDeuda: 0,
+            fechas: []
+          });
+        }
+        const g = mapa.get(clave);
+        g.cantidadCompras += 1;
+        g.totalDeuda += saldo;
+        if (v.fecha) g.fechas.push(v.fecha);
+      });
+
+      mapa.forEach((g) => {
+        const ordenadas = [...g.fechas].sort();
+        g.rango = ordenadas.length > 1
+          ? `${formatearDMA(ordenadas[0])} → ${formatearDMA(ordenadas[ordenadas.length - 1])}`
+          : (ordenadas[0] ? formatearDMA(ordenadas[0]) : "—");
+      });
+      return mapa;
+    }
+
     function render() {
       actualizarCabeceraSede();
 
@@ -2407,7 +2346,7 @@
       const perdidasMes = perdidasDelMesSeleccionado();
 
       const vendido = ventasMes.reduce((s, v) => s + Number(v.total || 0), 0);
-      const cobrar = ventasMes.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
+      const cobrar = ventasMes.reduce((s, v) => s + (v.incobrable ? 0 : Math.max(0, Number(v.total || 0) - Number(v.abonado || 0))), 0);
       const ganMes = ventasMes.reduce((s, v) => s + gananciaRealVenta(v), 0);
       const perdMes = totalPerdidas(perdidasMes);
       const ganNetaMes = ganMes - perdMes;
@@ -2436,7 +2375,6 @@
       renderSelectProdPerdida();
       renderStock();
       renderHistorialProduccion();
-      renderDeudasPorCliente();
       renderVentas();
       renderPerdidasPanel();
       renderDeudasPanel(ganGlobal, perdGlobal, deudasTotales, balanceNetoGlobal);
@@ -2665,58 +2603,39 @@
     function renderBusquedaCliente() {
       const box = document.getElementById("busqueda-cliente-resultado");
       const term = normalizarCliente(consultaCliente);
-
       if (!term) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Escribe el nombre de un cliente arriba y pulsa <strong>Buscar</strong> para ver su deuda total y abonar o saldar.</div>`;
+        box.innerHTML = "";
         return;
       }
 
+      const resumenGlobal = obtenerResumenDeudasPorCliente();
       const coincidencias = db.ventas.filter((v) => normalizarCliente(v.cliente).includes(term));
       if (!coincidencias.length) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">No se encontraron ventas para "<strong>${consultaCliente}</strong>".</div>`;
+        box.innerHTML = `<div class="cliente-resumen-bar" style="color:var(--muted);">No se encontraron ventas para "<strong>${consultaCliente}</strong>".</div>`;
         return;
       }
 
-      const grupos = new Map();
-      coincidencias.forEach((v) => {
-        const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
-        const clave = normalizarCliente(nombreMostrar);
-        if (!grupos.has(clave)) {
-          grupos.set(clave, { clave, cliente: nombreMostrar, ventas: [], deuda: 0 });
-        }
-        const g = grupos.get(clave);
-        g.ventas.push(v);
-        g.deuda += Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
-      });
-
-      box.innerHTML = Array.from(grupos.values()).map((g) => {
-        const pendientes = g.ventas.filter((v) => Number(v.total) - Number(v.abonado) > 0.009);
-        const detalleHtml = pendientes.length
-          ? `<div class="table-wrap" style="margin-top:10px;">
-              <table>
-                <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Saldo</th></tr></thead>
-                <tbody>
-                  ${pendientes.map((v) => {
-                    const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
-                    return `<tr><td>${formatearDMA(v.fecha)}</td><td>${v.prodNombre}</td><td>${v.cant}</td><td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td></tr>`;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>`
-          : `<div style="color:var(--ok);font-size:13px;font-weight:700;margin-top:8px;">Este cliente no tiene deuda pendiente (${g.ventas.length} compra(s) pagada(s)).</div>`;
+      const clavesUnicas = Array.from(new Set(coincidencias.map((v) => normalizarCliente(v.cliente || "Sin nombre"))));
+      box.innerHTML = clavesUnicas.map((clave) => {
+        const muestra = coincidencias.find((v) => normalizarCliente(v.cliente || "Sin nombre") === clave);
+        const nombreMostrar = (muestra?.cliente || "Sin nombre").trim() || "Sin nombre";
+        const g = resumenGlobal.get(clave);
+        const deuda = g ? g.totalDeuda : 0;
+        const cantPend = g ? g.cantidadCompras : 0;
+        const rangoTxt = g && g.rango !== "—" ? ` · Fechas pend.: ${g.rango}` : "";
 
         return `
-          <div class="cliente-resumen-box">
-            <div class="cliente-resumen-top">
-              <div>
-                <div style="font-size:15px;"><strong>${g.cliente}</strong> (${pendientes.length} compra(s) pendiente(s))</div>
-                <div style="font-size:13px;margin-top:2px;">Deuda total: <strong>${usd(g.deuda)}</strong> · <span style="color:var(--primary-dark);font-weight:700;">${bs(g.deuda)}</span></div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${g.deuda > 0.009 ? `<button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar</button> <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>` : ""}
-              </div>
+          <div class="cliente-resumen-bar">
+            <div>
+              <strong>${nombreMostrar}</strong> · ${cantPend} compra(s) pend.${rangoTxt} ·
+              Deuda acumulada: <strong>${usd(deuda)}</strong> <small style="color:var(--primary-dark);">(${bs(deuda)})</small>
             </div>
-            ${detalleHtml}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${deuda > 0.009
+                ? `<button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(clave)}')">Abonar Total</button>
+                   <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(clave)}')">Saldar</button>`
+                : `<span class="badge badge-ok">Sin deuda pendiente</span>`}
+            </div>
           </div>
         `;
       }).join("");
@@ -2791,55 +2710,10 @@
       }
     }
 
-    function renderDeudasPorCliente() {
-      const grupos = new Map();
-      db.ventas.forEach((v) => {
-        const saldo = Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
-        if (saldo <= 0.009) return;
-        const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
-        const clave = normalizarCliente(nombreMostrar);
-        if (!grupos.has(clave)) {
-          grupos.set(clave, {
-            clave,
-            cliente: nombreMostrar,
-            cantidadCompras: 0,
-            totalDeuda: 0,
-            fechas: []
-          });
-        }
-        const g = grupos.get(clave);
-        g.cantidadCompras += 1;
-        g.totalDeuda += saldo;
-        if (v.fecha) g.fechas.push(v.fecha);
-      });
-
-      const lista = Array.from(grupos.values()).sort((a, b) => b.totalDeuda - a.totalDeuda);
-      document.getElementById("clientes-deudas-body").innerHTML = lista.length
-        ? lista.map((g) => {
-            const ordenadas = [...g.fechas].sort();
-            const rango = ordenadas.length > 1
-              ? `${formatearDMA(ordenadas[0])} → ${formatearDMA(ordenadas[ordenadas.length - 1])}`
-              : (ordenadas[0] ? formatearDMA(ordenadas[0]) : "—");
-            return `
-              <tr>
-                <td><strong>${g.cliente}</strong></td>
-                <td>${g.cantidadCompras} compra(s)</td>
-                <td>${rango}</td>
-                <td><strong>${usd(g.totalDeuda)}</strong><span class="sub-bs">${bs(g.totalDeuda)}</span></td>
-                <td>
-                  <button class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar Total</button>
-                  <button class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>
-                </td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="5" style="color:var(--muted);">No hay clientes con deuda acumulada.</td></tr>`;
-    }
-
     window.abonarCliente = function(claveEncoded) {
       const clave = decodeURIComponent(claveEncoded);
       const pendientes = db.ventas
-        .filter((v) => normalizarCliente(v.cliente) === clave && Number(v.total) - Number(v.abonado) > 0.009)
+        .filter((v) => !v.incobrable && normalizarCliente(v.cliente) === clave && Number(v.total) - Number(v.abonado) > 0.009)
         .sort((a, b) => String(a.fecha || "").localeCompare(String(b.fecha || "")));
       if (!pendientes.length) return;
       const nombreCliente = pendientes[0].cliente;
@@ -2866,7 +2740,7 @@
 
     window.saldarCliente = function(claveEncoded) {
       const clave = decodeURIComponent(claveEncoded);
-      const pendientes = db.ventas.filter((v) => normalizarCliente(v.cliente) === clave);
+      const pendientes = db.ventas.filter((v) => !v.incobrable && normalizarCliente(v.cliente) === clave);
       if (!pendientes.length) return;
       const nombreCliente = pendientes[0].cliente;
       if (!confirm(`¿Marcar como pagadas todas las compras pendientes de ${nombreCliente}?`)) return;
@@ -2877,36 +2751,92 @@
       render();
     };
 
+    window.marcarNoPago = function(id) {
+      const v = db.ventas.find((x) => x.id === id);
+      if (!v) return;
+      const saldo = Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+      if (saldo <= 0.009) return;
+
+      const clienteNombre = String(v.cliente || "Cliente").trim() || "Cliente";
+      if (!confirm(`¿Pasar ${usd(saldo)} (${bs(saldo)}) de "${clienteNombre}" a Pérdidas como "No pagado"?`)) {
+        return;
+      }
+
+      if (!Array.isArray(db.perdidas)) db.perdidas = [];
+      db.perdidas.unshift({
+        id: "l_" + Date.now(),
+        fecha: fechaHoyIso(),
+        tipo: "No pagado",
+        prodId: v.prodId || "",
+        prodNombre: v.prodNombre || "",
+        cant: Math.max(1, Math.round(Number(v.cant || 1))),
+        monto: saldo,
+        nota: `${clienteNombre} no pagó`
+      });
+
+      // Ajustamos la venta para que su saldo pendiente pase a 0 y no cuente doble en "Por Cobrar" ni en deudas
+      v.total = Number(v.abonado || 0);
+      v.incobrable = true;
+
+      guardar();
+      render();
+    };
+
     function renderVentas() {
       const term = normalizarCliente(consultaCliente);
+      const resumenClientes = obtenerResumenDeudasPorCliente();
+
       const list = ventasDelMesSeleccionado().filter((v) => {
-        const saldo = Number(v.total) - Number(v.abonado);
-        const pasaEstado = filtroVenta === "cred" ? saldo > 0.009 : filtroVenta === "pag" ? saldo <= 0.009 : true;
+        const saldo = v.incobrable ? 0 : Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+        const pasaEstado = filtroVenta === "cred" ? saldo > 0.009 : filtroVenta === "pag" ? (saldo <= 0.009 && !v.incobrable) : true;
         const pasaCliente = term ? normalizarCliente(v.cliente).includes(term) : true;
         return pasaEstado && pasaCliente;
       });
 
       document.getElementById("ventas-body").innerHTML = list.length
         ? list.map((v) => {
-            const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
-            const ok = saldo <= 0.009;
+            const saldo = v.incobrable ? 0 : Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+            const ok = saldo <= 0.009 && !v.incobrable;
             const r = db.recetas.find((x) => x.id === v.prodId);
             const precioLista = r ? Number(r.precio || 0) : Number(v.precioUnit || 0);
             const precioCobrado = v.precioUnit !== undefined ? Number(v.precioUnit) : (v.cant > 0 ? Number(v.total || 0) / Number(v.cant) : Number(v.total || 0));
             const tieneDesc = precioLista > 0 && precioCobrado < precioLista - 0.001;
+
+            const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
+            const claveCli = normalizarCliente(nombreMostrar);
+            const infoCli = resumenClientes.get(claveCli);
+            const deudaAcum = infoCli ? infoCli.totalDeuda : 0;
+
+            let estadoBadge = `<span class="badge ${ok ? "badge-ok" : "badge-warn"}">${ok ? "Pagado" : "Crédito"}</span>`;
+            if (v.incobrable) {
+              estadoBadge = `<span class="badge badge-danger">No pagó</span>`;
+            }
+
             return `
               <tr>
                 <td><strong>${formatearDMA(v.fecha)}</strong></td>
-                <td>${v.cliente}</td>
+                <td>
+                  <strong>${nombreMostrar}</strong>
+                  ${deudaAcum > 0.009
+                    ? `<span class="sub-bs" style="color:var(--warn);font-weight:700;">Deuda acum.: ${usd(deudaAcum)} (${infoCli.cantidadCompras} pend. · ${infoCli.rango})</span>`
+                    : ""}
+                </td>
                 <td>${v.prodNombre}${tieneDesc ? `<span class="sub-bs">Desc.: ${usd(precioCobrado)} c/u</span>` : ""}</td>
                 <td>${v.cant}</td>
                 <td>${usd(v.total)}<span class="sub-bs">${bs(v.total)}</span></td>
                 <td>${usd(saldo)}<span class="sub-bs">${bs(saldo)}</span></td>
-                <td><span class="badge ${ok ? "badge-ok" : "badge-warn"}">${ok ? "Pagado" : "Crédito"}</span></td>
+                <td>${estadoBadge}</td>
                 <td>
                   <div class="acciones-venta">
                     <button class="btn btn-warn" onclick="editarVenta('${v.id}')">Editar</button>
-                    ${!ok ? `<button class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button> <button class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>` : ""}
+                    ${saldo > 0.009
+                      ? `<button class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button>
+                         <button class="btn btn-ok" onclick="pagar('${v.id}')" title="Marcar como pagada">✓</button>
+                         <button class="btn btn-danger" onclick="marcarNoPago('${v.id}')" title="Pasar saldo pendiente a Pérdidas">No pagó</button>`
+                      : ""}
+                    ${deudaAcum > 0.009
+                      ? `<button class="btn btn-secondary" style="padding:5px 8px;font-size:11px;" onclick="abonarCliente('${encodeURIComponent(claveCli)}')" title="Abonar deuda total del cliente">Abonar todo</button>`
+                      : ""}
                     <button class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button>
                   </div>
                 </td>
@@ -2918,7 +2848,7 @@
 
     window.abonar = function(id) {
       const v = db.ventas.find((x) => x.id === id);
-      if (!v) return;
+      if (!v || v.incobrable) return;
       const saldo = Number(v.total) - Number(v.abonado);
       const val = prompt(`Saldo pendiente: ${usd(saldo)}. ¿Cuánto abona hoy en $?`, saldo.toFixed(2));
       if (!val) return;
@@ -2932,7 +2862,7 @@
 
     window.pagar = function(id) {
       const v = db.ventas.find((x) => x.id === id);
-      if (!v) return;
+      if (!v || v.incobrable) return;
       v.abonado = Number(v.total);
       guardar();
       render();
@@ -3115,8 +3045,8 @@
         const total = Number(v.total || 0);
         const precioUnit = v.precioUnit !== undefined ? Number(v.precioUnit) : (cant > 0 ? total / cant : total);
         const abonado = Number(v.abonado || 0);
-        const saldo = Math.max(0, total - abonado);
-        const estado = saldo <= 0.009 ? "Pagado" : "Crédito";
+        const saldo = v.incobrable ? 0 : Math.max(0, total - abonado);
+        const estado = v.incobrable ? "No pagó" : (saldo <= 0.009 ? "Pagado" : "Crédito");
 
         return [
           cfgSede.nombre,
@@ -3206,6 +3136,7 @@
             inicializadoEnSede = true;
             if (sedeActiva === sedeId) {
               render();
+              actualizarTasaBCVAlAbrir();
             }
           } finally {
             aplicandoRemoto = false;
@@ -3214,12 +3145,12 @@
         () => {
           if (sedeActiva === sedeId) {
             actualizarEstadoSync("🟠 Solo local (revisar reglas)", "var(--warn)");
+            actualizarTasaBCVAlAbrir();
           }
         }
       );
     }
 
-    /* AUTENTICACIÓN CON CLAVE */
     function verificarSesionInicial() {
       const overlay = document.getElementById("auth-overlay");
       if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
@@ -3252,12 +3183,10 @@
       setTimeout(() => document.getElementById("auth-input")?.focus(), 80);
     };
 
-    /* EVENTOS DE LA APP */
     document.getElementById("btn-sede-el-tigre").onclick = () => cambiarSede("el_tigre");
     document.getElementById("btn-sede-maracay").onclick = () => cambiarSede("maracay");
     document.getElementById("btn-copiar-recetas").onclick = traerRecetasDeOtraSede;
     document.getElementById("btn-copiar-insumos").onclick = traerInsumosDeOtraSede;
-
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
     document.getElementById("filtro-mes-ventas").onchange = (e) => {
@@ -3580,6 +3509,7 @@
         existing.precioUnit = precioUnit;
         existing.total = total;
         existing.abonado = abonado;
+        if (total - abonado > 0.009) existing.incobrable = false;
       } else {
         db.ventas.unshift({
           id: "v_" + Date.now(),
@@ -3590,7 +3520,8 @@
           cant,
           precioUnit,
           total,
-          abonado
+          abonado,
+          incobrable: false
         });
       }
 
@@ -3689,6 +3620,9 @@
     addIngRow();
     render();
     conectarEscuchaSede(sedeActiva);
+    actualizarTasaBCVAlAbrir();
   </script>
 </body>
 </html>
+```[cite: 5]
+
