@@ -359,7 +359,7 @@
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -445,21 +445,13 @@
     }
 
     @keyframes vitrinaFlotar {
-      0% {
-        transform: scale(1) translate(0px, 0px);
-      }
-      50% {
-        transform: scale(1.018) translate(1.5px, -1.5px);
-      }
-      100% {
-        transform: scale(1.008) translate(-1.5px, 1px);
-      }
+      0% { transform: scale(1) translate(0px, 0px); }
+      50% { transform: scale(1.018) translate(1.5px, -1.5px); }
+      100% { transform: scale(1.008) translate(-1.5px, 1px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .carta-media img {
-        animation: none;
-      }
+      .carta-media img { animation: none; }
     }
 
     .carta-fallback {
@@ -475,9 +467,7 @@
       margin-bottom: 4px;
     }
 
-    .carta-body {
-      padding: 12px 14px;
-    }
+    .carta-body { padding: 12px 14px; }
 
     .carta-title-row {
       display: flex;
@@ -665,6 +655,10 @@
       background: #fafcfb;
       border-color: #d8ece2;
     }
+    .card-perdidas {
+      background: #fff9f9;
+      border-color: #f3c8cf;
+    }
     .pagadas-total-pill {
       font-size: 12px;
       font-weight: 700;
@@ -680,6 +674,23 @@
       background: #f3ecff;
       padding: 4px 10px;
       border-radius: 999px;
+    }
+    .perdidas-total-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fdebec;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .month-select {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
     }
   </style>
 </head>
@@ -752,6 +763,7 @@
       <button type="button" class="tab active" data-tab="panel">Panel</button>
       <button type="button" class="tab" data-tab="produccion">Producción y Stock</button>
       <button type="button" class="tab" data-tab="ventas">Ventas y Créditos</button>
+      <button type="button" class="tab" data-tab="perdidas">Pérdidas</button>
       <button type="button" class="tab" data-tab="recetas">Recetas</button>
       <button type="button" class="tab" data-tab="inventario">Insumos</button>
       <button type="button" class="tab" data-tab="deudas">Deudas (Cashea / Damasco / Extras)</button>
@@ -835,7 +847,43 @@
 
     <!-- VENTAS -->
     <div class="panel" id="tab-ventas">
+      <div class="card" style="padding:12px 16px;">
+        <div class="toolbar" style="margin-bottom:0;">
+          <h3 style="margin:0;">Cierre / Mes de Ventas</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="filtro-mes-ventas" class="month-select">
+              <option value="todos">Todos los meses</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="btn-mes-actual">Ir al mes actual</button>
+          </div>
+        </div>
+      </div>
+
       <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0;">Historial de Cierres por Mes</h3>
+          <span class="helper-note" style="margin:0;">Tus ventas anteriores nunca se borran</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th>Und.</th>
+                <th>Vendido</th>
+                <th>Por Cobrar</th>
+                <th>Ganancia Est.</th>
+                <th>Pérdidas</th>
+                <th>Ganancia Neta</th>
+                <th>Ver</th>
+              </tr>
+            </thead>
+            <tbody id="cierres-mes-body"></tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="card">
         <div class="toolbar">
@@ -943,6 +991,76 @@
                 <tbody id="ventas-body"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PÉRDIDAS -->
+    <div class="panel" id="tab-perdidas">
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="perd-form-title">Registrar Pérdida</h3>
+          <form id="form-perdida">
+            <input type="hidden" id="l-edit-id" value="" />
+            <div class="form-group">
+              <label for="l-fecha">Fecha</label>
+              <input type="date" id="l-fecha" required />
+            </div>
+            <div class="form-group">
+              <label for="l-tipo">Motivo</label>
+              <select id="l-tipo" required>
+                <option value="Producto dañado">Torta / producto dañado</option>
+                <option value="No pagado">Cliente no pagó (incobrable)</option>
+                <option value="Insumo dañado">Insumo vencido / dañado</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="l-prod">Producto (opcional)</label>
+                <select id="l-prod"></select>
+              </div>
+              <div class="form-group">
+                <label for="l-cant">Cantidad</label>
+                <input type="number" id="l-cant" min="1" step="1" value="1" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="l-monto">Monto de la pérdida ($)</label>
+              <input type="number" id="l-monto" step="0.01" min="0.01" placeholder="Ej. 5.00" required />
+              <div class="helper-note" id="l-bs-preview">Equivale a: Bs. 0,00</div>
+            </div>
+            <div class="form-group">
+              <label for="l-nota">Detalle (ej. nombre del cliente o qué pasó)</label>
+              <input type="text" id="l-nota" placeholder="Ej. Se quemó una torta / Omar no pagó" />
+            </div>
+            <div class="btn-group-inline">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="l-submit-btn">Guardar Pérdida</button>
+              <button type="button" class="btn btn-secondary" id="l-cancel-btn" style="display:none;">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-perdidas">
+          <div class="toolbar">
+            <h3 style="margin:0;">Historial de Pérdidas</h3>
+            <span class="perdidas-total-pill" id="perdidas-resumen-pill">0 pérdidas · $0.00</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Motivo</th>
+                  <th>Producto / Detalle</th>
+                  <th>Cant.</th>
+                  <th>Monto</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="perdidas-body"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -1088,7 +1206,7 @@
 
         <div>
           <div class="card">
-            <h3>Balance: Ganancia − Deudas</h3>
+            <h3>Balance: Ganancia − Pérdidas − Deudas</h3>
             <div id="deudas-balance-aviso"></div>
             <div class="deuda-mini-grid" id="deudas-resumen-mini"></div>
           </div>
@@ -1225,6 +1343,17 @@
       return `${y}-${m}-${day}`;
     }
 
+    function mesDeFecha(isoDate) {
+      return String(isoDate || "").slice(0, 7);
+    }
+
+    function nombreMes(ym) {
+      const [y, m] = String(ym || "").split("-").map(Number);
+      if (!y || !m) return "Sin fecha";
+      const txt = new Date(y, m - 1, 1).toLocaleDateString("es-VE", { month: "long", year: "numeric" });
+      return txt.charAt(0).toUpperCase() + txt.slice(1);
+    }
+
     function parsearTasa(valor) {
       if (typeof valor === "number") return Number.isFinite(valor) && valor > 0 ? valor : 0;
       const limpio = String(valor ?? "")
@@ -1287,6 +1416,7 @@
       recetas: [],
       produccion: [],
       ventas: [],
+      perdidas: [],
       deudas: []
     };
 
@@ -1352,6 +1482,18 @@
             };
           })
         : [];
+      const perds = Array.isArray(rawObj.perdidas)
+        ? rawObj.perdidas.map((l) => ({
+            id: l.id || ("l_" + Math.random().toString(36).slice(2, 9)),
+            fecha: l.fecha || "",
+            tipo: l.tipo || "Producto dañado",
+            prodId: l.prodId || "",
+            prodNombre: l.prodNombre || "",
+            cant: Math.max(1, Math.round(Number(l.cant ?? 1))),
+            monto: Math.max(0, Number(l.monto ?? 0)),
+            nota: l.nota || ""
+          }))
+        : [];
       const deuds = Array.isArray(rawObj.deudas)
         ? rawObj.deudas.map((d) => {
             const plataforma = normalizarPlataformaDeuda(d.plataforma);
@@ -1374,6 +1516,7 @@
         recetas: recs,
         produccion: prods,
         ventas: vtas,
+        perdidas: perds,
         deudas: deuds
       };
     }
@@ -1599,6 +1742,7 @@
       return Boolean(
         (Array.isArray(obj.ventas) && obj.ventas.length) ||
         (Array.isArray(obj.produccion) && obj.produccion.length) ||
+        (Array.isArray(obj.perdidas) && obj.perdidas.length) ||
         (Array.isArray(obj.recetas) && obj.recetas.length) ||
         (Array.isArray(obj.inventario) && obj.inventario.length) ||
         (Array.isArray(obj.deudas) && obj.deudas.length)
@@ -1608,6 +1752,7 @@
     let sedeActiva = obtenerSedeInicial();
     let db = cargarDatosDeSede(sedeActiva);
     let filtroVenta = "todas";
+    let filtroMesVentas = fechaHoyIso().slice(0, 7);
     let filtroDeudaPlat = "todas";
     let modoStat = "semana";
     let consultaCliente = "";
@@ -1683,6 +1828,20 @@
         .reduce((s, d) => s + Number(d.monto || 0), 0);
     }
 
+    function ventasDelMesSeleccionado() {
+      if (filtroMesVentas === "todos") return db.ventas || [];
+      return (db.ventas || []).filter((v) => mesDeFecha(v.fecha) === filtroMesVentas);
+    }
+
+    function perdidasDelMesSeleccionado() {
+      if (filtroMesVentas === "todos") return db.perdidas || [];
+      return (db.perdidas || []).filter((l) => mesDeFecha(l.fecha) === filtroMesVentas);
+    }
+
+    function totalPerdidas(lista = db.perdidas || []) {
+      return lista.reduce((s, l) => s + Number(l.monto || 0), 0);
+    }
+
     function coincideProducto(receta, itemProdId, itemProdNombre) {
       if (itemProdId && itemProdId === receta.id) return true;
       if (itemProdNombre && normalizarCliente(itemProdNombre) === normalizarCliente(receta.nombre)) return true;
@@ -1706,6 +1865,61 @@
       if (!db.recetas.length) return 0;
       return db.recetas.reduce((s, r) => s + calcularStockProducto(r).disponible, 0);
     }
+
+    function actualizarVistaPreviaPerdida() {
+      const monto = Math.max(0, Number(document.getElementById("l-monto").value || 0));
+      document.getElementById("l-bs-preview").textContent = `Equivale a: ${bs(monto)}`;
+    }
+
+    function resetPerdidaForm() {
+      document.getElementById("l-edit-id").value = "";
+      document.getElementById("perd-form-title").textContent = "Registrar Pérdida";
+      document.getElementById("l-submit-btn").textContent = "Guardar Pérdida";
+      document.getElementById("l-cancel-btn").style.display = "none";
+      document.getElementById("form-perdida").reset();
+      document.getElementById("l-fecha").valueAsDate = new Date();
+      document.getElementById("l-tipo").value = "Producto dañado";
+      document.getElementById("l-prod").value = "";
+      document.getElementById("l-cant").value = 1;
+      document.getElementById("l-monto").value = "";
+      document.getElementById("l-nota").value = "";
+      actualizarVistaPreviaPerdida();
+    }
+
+    window.editarPerdida = function(id) {
+      const l = (db.perdidas || []).find((x) => x.id === id);
+      if (!l) return;
+
+      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+      document.querySelector('.tab[data-tab="perdidas"]').classList.add("active");
+      document.getElementById("tab-perdidas").classList.add("active");
+
+      document.getElementById("l-edit-id").value = l.id;
+      document.getElementById("l-fecha").value = l.fecha || "";
+      document.getElementById("l-tipo").value = l.tipo || "Producto dañado";
+      document.getElementById("l-prod").value = l.prodId || "";
+      document.getElementById("l-cant").value = Math.max(1, Number(l.cant || 1));
+      document.getElementById("l-monto").value = Number(l.monto || 0).toFixed(2);
+      document.getElementById("l-nota").value = l.nota || "";
+      document.getElementById("perd-form-title").textContent = "Editar Pérdida";
+      document.getElementById("l-submit-btn").textContent = "Actualizar Pérdida";
+      document.getElementById("l-cancel-btn").style.display = "inline-block";
+      actualizarVistaPreviaPerdida();
+      document.getElementById("l-monto").focus();
+    };
+
+    window.delPerdida = function(id) {
+      if (document.getElementById("l-edit-id").value === id) resetPerdidaForm();
+      db.perdidas = (db.perdidas || []).filter((x) => x.id !== id);
+      guardar();
+      render();
+    };
+
+    window.seleccionarMesCierre = function(ym) {
+      filtroMesVentas = ym;
+      render();
+    };
 
     function actualizarVistaPreviaDeuda() {
       const monto = Math.max(0, Number(document.getElementById("d-monto").value || 0));
@@ -2041,6 +2255,131 @@
       }
     }
 
+    function renderSelectorMesVentas() {
+      const sel = document.getElementById("filtro-mes-ventas");
+      if (!sel) return;
+      const mesActual = fechaHoyIso().slice(0, 7);
+      const meses = new Set([mesActual]);
+      (db.ventas || []).forEach((v) => {
+        const ym = mesDeFecha(v.fecha);
+        if (ym.length === 7) meses.add(ym);
+      });
+      (db.perdidas || []).forEach((l) => {
+        const ym = mesDeFecha(l.fecha);
+        if (ym.length === 7) meses.add(ym);
+      });
+
+      const ordenados = Array.from(meses).sort((a, b) => b.localeCompare(a));
+      sel.innerHTML =
+        `<option value="todos">Todos los meses (Historial completo)</option>` +
+        ordenados.map((ym) => `<option value="${ym}">${nombreMes(ym)}${ym === mesActual ? " (Actual)" : ""}</option>`).join("");
+
+      if (filtroMesVentas !== "todos" && !meses.has(filtroMesVentas)) {
+        filtroMesVentas = mesActual;
+      }
+      sel.value = filtroMesVentas;
+    }
+
+    function renderCierresPorMes() {
+      const tbody = document.getElementById("cierres-mes-body");
+      if (!tbody) return;
+
+      const map = new Map();
+      (db.ventas || []).forEach((v) => {
+        const ym = mesDeFecha(v.fecha) || "sin";
+        if (!map.has(ym)) {
+          map.set(ym, { ym, und: 0, vendido: 0, cobrar: 0, gan: 0, perdidas: 0 });
+        }
+        const g = map.get(ym);
+        g.und += Number(v.cant || 0);
+        g.vendido += Number(v.total || 0);
+        g.cobrar += Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
+        g.gan += gananciaRealVenta(v);
+      });
+
+      (db.perdidas || []).forEach((l) => {
+        const ym = mesDeFecha(l.fecha) || "sin";
+        if (!map.has(ym)) {
+          map.set(ym, { ym, und: 0, vendido: 0, cobrar: 0, gan: 0, perdidas: 0 });
+        }
+        map.get(ym).perdidas += Number(l.monto || 0);
+      });
+
+      const lista = Array.from(map.values()).sort((a, b) => b.ym.localeCompare(a.ym));
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">Aún no hay ventas ni pérdidas registradas.</td></tr>`;
+        return;
+      }
+
+      const mesActual = fechaHoyIso().slice(0, 7);
+      tbody.innerHTML = lista.map((g) => {
+        const neta = g.gan - g.perdidas;
+        const activo = filtroMesVentas === g.ym;
+        const label = g.ym === "sin" ? "Sin fecha" : `${nombreMes(g.ym)}${g.ym === mesActual ? " (Actual)" : ""}`;
+        return `
+          <tr style="${activo ? "background:var(--surface-soft);" : ""}">
+            <td><strong>${label}</strong></td>
+            <td>${g.und}</td>
+            <td>${usd(g.vendido)}<span class="sub-bs">${bs(g.vendido)}</span></td>
+            <td>${usd(g.cobrar)}<span class="sub-bs">${bs(g.cobrar)}</span></td>
+            <td>${usd(g.gan)}<span class="sub-bs">${bs(g.gan)}</span></td>
+            <td style="color:var(--danger);font-weight:700;">${usd(g.perdidas)}<span class="sub-bs">${bs(g.perdidas)}</span></td>
+            <td style="color:${neta >= 0 ? "var(--ok)" : "var(--danger)"};font-weight:800;">${usd(neta)}<span class="sub-bs">${bs(neta)}</span></td>
+            <td>
+              <button type="button" class="btn ${activo ? "btn-primary" : "btn-secondary"}" style="padding:4px 9px;font-size:12px;" onclick="seleccionarMesCierre('${g.ym}')">${activo ? "Viendo" : "Ver"}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSelectProdPerdida() {
+      const sel = document.getElementById("l-prod");
+      if (!sel) return;
+      const prevVal = sel.value;
+      sel.innerHTML =
+        `<option value="">— Ninguno / General —</option>` +
+        db.recetas.map((r) => `<option value="${r.id}">${r.nombre}</option>`).join("");
+      if (prevVal && db.recetas.some((r) => r.id === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function renderPerdidasPanel() {
+      const tbody = document.getElementById("perdidas-body");
+      const pill = document.getElementById("perdidas-resumen-pill");
+      const lista = [...(db.perdidas || [])].sort((a, b) => String(b.fecha || "").localeCompare(String(a.fecha || "")));
+      const suma = totalPerdidas(lista);
+
+      if (pill) {
+        pill.textContent = `${lista.length} pérdida(s) · ${usd(suma)} (${bs(suma)})`;
+      }
+      if (!tbody) return;
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No hay pérdidas registradas. ¡Qué bueno!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map((l) => {
+        const detalle = [l.prodNombre, l.nota].filter(Boolean).join(" — ") || "—";
+        return `
+          <tr>
+            <td><strong>${formatearDMA(l.fecha)}</strong></td>
+            <td><span class="badge badge-danger">${l.tipo || "Pérdida"}</span></td>
+            <td>${detalle}</td>
+            <td>${Math.max(1, Number(l.cant || 1))}</td>
+            <td style="color:var(--danger);font-weight:800;">${usd(l.monto)}<span class="sub-bs">${bs(l.monto)}</span></td>
+            <td>
+              <div class="acciones-venta">
+                <button type="button" class="btn btn-warn" onclick="editarPerdida('${l.id}')">Editar</button>
+                <button type="button" class="btn btn-danger" onclick="delPerdida('${l.id}')">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     function render() {
       actualizarCabeceraSede();
 
@@ -2062,31 +2401,45 @@
         buscarInp.value = consultaCliente;
       }
 
-      const vendido = db.ventas.reduce((s, v) => s + Number(v.total || 0), 0);
-      const cobrar = db.ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
-      const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
-      const deudasTotales = totalDeudasActivas();
-      const balanceNeto = gan - deudasTotales;
+      renderSelectorMesVentas();
+
+      const ventasMes = ventasDelMesSeleccionado();
+      const perdidasMes = perdidasDelMesSeleccionado();
+
+      const vendido = ventasMes.reduce((s, v) => s + Number(v.total || 0), 0);
+      const cobrar = ventasMes.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
+      const ganMes = ventasMes.reduce((s, v) => s + gananciaRealVenta(v), 0);
+      const perdMes = totalPerdidas(perdidasMes);
+      const ganNetaMes = ganMes - perdMes;
       const stockTotal = totalStockDisponible();
+
+      const ganGlobal = (db.ventas || []).reduce((s, v) => s + gananciaRealVenta(v), 0);
+      const perdGlobal = totalPerdidas(db.perdidas || []);
+      const deudasTotales = totalDeudasActivas();
+      const balanceNetoGlobal = ganGlobal - perdGlobal - deudasTotales;
 
       document.getElementById("kpis").innerHTML = `
         <div class="kpi"><div class="kpi-lbl">Total Vendido</div><div class="kpi-usd">${usd(vendido)}</div><div class="kpi-bs">${bs(vendido)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Por Cobrar</div><div class="kpi-usd">${usd(cobrar)}</div><div class="kpi-bs">${bs(cobrar)}</div></div>
-        <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(gan)}</div><div class="kpi-bs">${bs(gan)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ganancia Est.</div><div class="kpi-usd">${usd(ganNetaMes)}</div><div class="kpi-bs">${bs(ganNetaMes)}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Pérdidas</div><div class="kpi-usd" style="color:var(--danger);">${usd(perdMes)}</div><div class="kpi-bs">${bs(perdMes)}</div></div>
         <div class="kpi"><div class="kpi-lbl">Stock Disponible</div><div class="kpi-usd">${stockTotal} und.</div><div class="kpi-bs">${db.recetas.length} producto(s)</div></div>
       `;
 
       renderSugerenciasClientes();
       renderCartaPresentacion();
+      renderCierresPorMes();
       renderBusquedaCliente();
       renderStats();
       renderSelectProd();
       renderSelectProdProduccion();
+      renderSelectProdPerdida();
       renderStock();
       renderHistorialProduccion();
       renderDeudasPorCliente();
       renderVentas();
-      renderDeudasPanel(gan, deudasTotales, balanceNeto);
+      renderPerdidasPanel();
+      renderDeudasPanel(ganGlobal, perdGlobal, deudasTotales, balanceNetoGlobal);
       renderRecetas();
       renderInventario();
     }
@@ -2126,7 +2479,7 @@
       `;
     }
 
-    function renderDeudasPanel(gan, deudasTotales, balanceNeto) {
+    function renderDeudasPanel(gan, perdidasTot, deudasTotales, balanceNeto) {
       const casheaTotal = totalDeudasPlataforma("Cashea");
       const damascoTotal = totalDeudasPlataforma("Damasco");
       const extrasTotal = totalDeudasPlataforma("Extras");
@@ -2144,11 +2497,11 @@
             <div>
               <strong style="font-size:15px;color:${cubre ? "var(--ok)" : "var(--danger)"};">
                 ${cubre
-                  ? "✅ Mi ganancia cubre las deudas"
-                  : "⚠️ Mi ganancia aún no cubre las deudas"}
+                  ? "✅ Mi ganancia cubre pérdidas y deudas"
+                  : "⚠️ Mi ganancia aún no cubre pérdidas y deudas"}
               </strong>
               <div class="deuda-banner-formula">
-                Mi ganancia estimada (${usd(gan)}) − Deudas pendientes (${usd(deudasTotales)})${detalleProxima}
+                Ganancia (${usd(gan)}) − Pérdidas (${usd(perdidasTot)}) − Deudas pendientes (${usd(deudasTotales)})${detalleProxima}
               </div>
             </div>
             <div class="deuda-banner-valor" style="color:${cubre ? "var(--ok)" : "var(--danger)"};">
@@ -2371,12 +2724,13 @@
 
     function renderStats() {
       const box = document.getElementById("stats-list");
-      if (!db.ventas.length) {
+      const base = modoStat === "semana" ? ventasDelMesSeleccionado() : (db.ventas || []);
+      if (!base.length) {
         box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Sin ventas registradas.</div>`;
         return;
       }
       const map = new Map();
-      db.ventas.forEach((v) => {
+      base.forEach((v) => {
         const [y, m, d] = String(v.fecha || "").split("-").map(Number);
         let key = "sin", label = "Sin fecha", sort = 0;
         if (y && m && d) {
@@ -2525,7 +2879,7 @@
 
     function renderVentas() {
       const term = normalizarCliente(consultaCliente);
-      const list = db.ventas.filter((v) => {
+      const list = ventasDelMesSeleccionado().filter((v) => {
         const saldo = Number(v.total) - Number(v.abonado);
         const pasaEstado = filtroVenta === "cred" ? saldo > 0.009 : filtroVenta === "pag" ? saldo <= 0.009 : true;
         const pasaCliente = term ? normalizarCliente(v.cliente).includes(term) : true;
@@ -2559,7 +2913,7 @@
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="8" style="color:var(--muted);">No hay ventas aquí.</td></tr>`;
+        : `<tr><td colspan="8" style="color:var(--muted);">No hay ventas en este filtro.</td></tr>`;
     }
 
     window.abonar = function(id) {
@@ -2795,8 +3149,10 @@
 
     function reiniciarFormulariosSede() {
       consultaCliente = "";
+      filtroMesVentas = fechaHoyIso().slice(0, 7);
       resetProdForm();
       resetVentaForm();
+      resetPerdidaForm();
       resetDeudaForm();
       resetInvForm();
       resetRecForm();
@@ -2904,6 +3260,16 @@
 
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
+    document.getElementById("filtro-mes-ventas").onchange = (e) => {
+      filtroMesVentas = e.target.value;
+      render();
+    };
+
+    document.getElementById("btn-mes-actual").onclick = () => {
+      filtroMesVentas = fechaHoyIso().slice(0, 7);
+      render();
+    };
+
     document.getElementById("buscar-cliente-input").oninput = (e) => aplicarBusqueda(e.target.value);
 
     document.getElementById("btn-buscar-cliente").onclick = () => {
@@ -2953,6 +3319,7 @@
 
     document.getElementById("p-cancel-btn").onclick = resetProdForm;
     document.getElementById("v-cancel-btn").onclick = resetVentaForm;
+    document.getElementById("l-cancel-btn").onclick = resetPerdidaForm;
     document.getElementById("d-cancel-btn").onclick = resetDeudaForm;
     document.getElementById("r-cancel-btn").onclick = resetRecForm;
     document.getElementById("i-cancel-btn").onclick = resetInvForm;
@@ -2994,9 +3361,10 @@
         document.querySelectorAll(".pill[data-dp]").forEach((x) => x.classList.remove("active"));
         p.classList.add("active");
         filtroDeudaPlat = p.dataset.dp;
-        const gan = db.ventas.reduce((s, v) => s + gananciaRealVenta(v), 0);
+        const ganGlobal = (db.ventas || []).reduce((s, v) => s + gananciaRealVenta(v), 0);
+        const perdGlobal = totalPerdidas(db.perdidas || []);
         const deudasTotales = totalDeudasActivas();
-        renderDeudasPanel(gan, deudasTotales, gan - deudasTotales);
+        renderDeudasPanel(ganGlobal, perdGlobal, deudasTotales, ganGlobal - perdGlobal - deudasTotales);
       };
     });
 
@@ -3045,6 +3413,52 @@
         btn.textContent = textoPrevio;
         btn.disabled = false;
       }
+    };
+
+    document.getElementById("l-monto").oninput = actualizarVistaPreviaPerdida;
+
+    document.getElementById("form-perdida").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("l-edit-id").value;
+      const fecha = document.getElementById("l-fecha").value;
+      const tipo = document.getElementById("l-tipo").value;
+      const prodId = document.getElementById("l-prod").value;
+      const rec = db.recetas.find((x) => x.id === prodId);
+      const prodNombre = rec ? rec.nombre : "";
+      const cant = Math.max(1, Math.round(Number(document.getElementById("l-cant").value || 1)));
+      const monto = Math.max(0, Number(document.getElementById("l-monto").value || 0));
+      const nota = document.getElementById("l-nota").value.trim();
+
+      if (!(monto > 0)) return;
+      if (!Array.isArray(db.perdidas)) db.perdidas = [];
+
+      if (editId) {
+        const target = db.perdidas.find((x) => x.id === editId);
+        if (target) {
+          target.fecha = fecha;
+          target.tipo = tipo;
+          target.prodId = prodId;
+          target.prodNombre = prodNombre;
+          target.cant = cant;
+          target.monto = monto;
+          target.nota = nota;
+        }
+      } else {
+        db.perdidas.unshift({
+          id: "l_" + Date.now(),
+          fecha,
+          tipo,
+          prodId,
+          prodNombre,
+          cant,
+          monto,
+          nota
+        });
+      }
+
+      guardar();
+      resetPerdidaForm();
+      render();
     };
 
     document.getElementById("d-monto").oninput = actualizarVistaPreviaDeuda;
@@ -3270,6 +3684,7 @@
     verificarSesionInicial();
     document.getElementById("p-fecha").valueAsDate = new Date();
     document.getElementById("v-fecha").valueAsDate = new Date();
+    document.getElementById("l-fecha").valueAsDate = new Date();
     document.getElementById("d-fecha").valueAsDate = new Date();
     addIngRow();
     render();
