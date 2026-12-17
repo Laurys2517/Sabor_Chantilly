@@ -952,7 +952,7 @@
         <div class="card">
           <div class="toolbar">
             <h3 style="margin:0;">Costos y Ganancias</h3>
-            <button type="button" class="btn btn-secondary" id="btn-copiar-el-tigre" title="Copiar recetas e insumos desde Sede El Tigre">📋 Copiar recetas e insumos desde El Tigre</button>
+            <button type="button" class="btn btn-secondary" id="btn-copiar-otra-sede" title="Traer recetas e insumos nuevos o actualizados desde la otra sede">📋 Traer recetas e insumos</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -1390,81 +1390,162 @@
       return JSON.parse(JSON.stringify(VACIO));
     }
 
-    async function obtenerDatosOrigenElTigre() {
-      if (sedeActiva === "el_tigre") {
-        return normalizarDatos(db, "el_tigre");
+    async function obtenerDatosDeSede(sedeId) {
+      if (sedeId === sedeActiva) {
+        return normalizarDatos(db, sedeId);
       }
       try {
-        const snap = await get(refSedeFirebase("el_tigre"));
+        const snap = await get(refSedeFirebase(sedeId));
         if (snap.exists()) {
-          const remoto = normalizarDatos(snap.val(), "el_tigre");
-          localStorage.setItem(keySedeLocal("el_tigre"), JSON.stringify(remoto));
+          const remoto = normalizarDatos(snap.val(), sedeId);
+          localStorage.setItem(keySedeLocal(sedeId), JSON.stringify(remoto));
           return remoto;
         }
       } catch (e) {}
-      return cargarDatosDeSede("el_tigre");
+      return cargarDatosDeSede(sedeId);
     }
 
-    async function copiarRecetasEInsumosDesdeElTigre() {
-      if (sedeActiva === "el_tigre") {
-        alert("Ya estás en Sede El Tigre. Cambia a Sede Maracay para copiar las recetas e insumos allá.");
-        return;
-      }
+    async function traerRecetasEInsumosDeOtraSede() {
+      const origenId = sedeActiva === "el_tigre" ? "maracay" : "el_tigre";
+      const cfgOrigen = SEDES[origenId];
+      const cfgDestino = SEDES[sedeActiva];
 
-      const origen = await obtenerDatosOrigenElTigre();
+      const origen = await obtenerDatosDeSede(origenId);
       const invOrigen = Array.isArray(origen.inventario) ? origen.inventario : [];
       const recOrigen = Array.isArray(origen.recetas) ? origen.recetas : [];
 
       if (!invOrigen.length && !recOrigen.length) {
-        alert("No se encontraron recetas ni insumos en Sede El Tigre para copiar.");
+        alert(`No se encontraron recetas ni insumos en ${cfgOrigen.nombre} para traer.`);
         return;
       }
 
       const yaTieneAlgo = (db.inventario && db.inventario.length > 0) || (db.recetas && db.recetas.length > 0);
+      let actualizarExistentes = false;
+
       if (yaTieneAlgo) {
-        const ok = confirm("Sede Maracay ya tiene insumos o recetas. ¿Deseas reemplazarlos con los de Sede El Tigre?");
-        if (!ok) return;
+        actualizarExistentes = confirm(
+          `Traer recetas e insumos desde ${cfgOrigen.nombre} hacia ${cfgDestino.nombre}:\n\n` +
+          `• Aceptar: agrega los nuevos Y actualiza las recetas/insumos que ya existan con el mismo nombre.\n` +
+          `• Cancelar: solo agrega los nuevos sin tocar los que ya tienes.`
+        );
       }
 
-      const mapaIdInsumo = new Map();
-      const nuevoInventario = invOrigen.map((item, idx) => {
-        const nuevoId = `i_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
-        if (item.id) mapaIdInsumo.set(item.id, nuevoId);
-        return {
-          ...item,
-          id: nuevoId
-        };
+      const origenIdToNombre = new Map();
+      invOrigen.forEach((item) => {
+        if (item.id) origenIdToNombre.set(item.id, normalizarCliente(item.nombre));
       });
 
-      const cfgDestino = SEDES[sedeActiva] || SEDES.maracay;
-      const nuevasRecetas = recOrigen.map((rec, idx) => {
+      const mapaNombreAIdDestino = new Map();
+      let agregadosInv = 0;
+      let actualizadosInv = 0;
+
+      (db.inventario || []).forEach((item) => {
+        const clave = normalizarCliente(item.nombre);
+        if (clave) mapaNombreAIdDestino.set(clave, item.id);
+      });
+
+      invOrigen.forEach((item, idx) => {
+        const clave = normalizarCliente(item.nombre);
+        if (!clave) return;
+        const existenteId = mapaNombreAIdDestino.get(clave);
+
+        if (existenteId) {
+          if (actualizarExistentes) {
+            const idxExistente = db.inventario.findIndex((x) => x.id === existenteId);
+            if (idxExistente !== -1) {
+              db.inventario[idxExistente] = {
+                ...db.inventario[idxExistente],
+                nombre: item.nombre,
+                pres: item.pres,
+                und: item.und,
+                costoPres: item.costoPres,
+                costo: item.costo
+              };
+              actualizadosInv += 1;
+            }
+          }
+        } else {
+          const nuevoId = `i_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+          db.inventario.push({
+            ...item,
+            id: nuevoId
+          });
+          mapaNombreAIdDestino.set(clave, nuevoId);
+          agregadosInv += 1;
+        }
+      });
+
+      const mapaNombreRecetaDestino = new Map();
+      (db.recetas || []).forEach((rec, i) => {
+        const clave = normalizarCliente(rec.nombre);
+        if (clave) mapaNombreRecetaDestino.set(clave, i);
+      });
+
+      let agregadasRec = 0;
+      let actualizadasRec = 0;
+
+      recOrigen.forEach((rec, idx) => {
+        const claveRec = normalizarCliente(rec.nombre);
+        if (!claveRec) return;
+
         let precioAjustado = Number(rec.precio ?? 0);
-        const nombreLimpio = normalizarCliente(rec.nombre);
-        if (nombreLimpio.includes("imposible") && Math.abs(precioAjustado - 5.0) < 0.009) {
-          precioAjustado = cfgDestino.precioImposible;
+        if (origenId === "el_tigre" && sedeActiva === "maracay") {
+          if (claveRec.includes("imposible") && Math.abs(precioAjustado - 5.0) < 0.009) {
+            precioAjustado = cfgDestino.precioImposible;
+          }
+        } else if (origenId === "maracay" && sedeActiva === "el_tigre") {
+          if (claveRec.includes("imposible") && Math.abs(precioAjustado - 4.5) < 0.009) {
+            precioAjustado = cfgDestino.precioImposible;
+          }
         }
 
         const nuevosIngs = (rec.ings || [])
-          .map((ing) => ({
-            id: mapaIdInsumo.get(ing.id) || ing.id,
-            cant: Math.max(1, Math.round(Number(ing.cant || 1)))
-          }))
-          .filter((ing) => ing.id);
+          .map((ing) => {
+            const nombreIng = origenIdToNombre.get(ing.id);
+            const idDestino = nombreIng ? mapaNombreAIdDestino.get(nombreIng) : ing.id;
+            return idDestino
+              ? {
+                  id: idDestino,
+                  cant: Math.max(1, Math.round(Number(ing.cant || 1)))
+                }
+              : null;
+          })
+          .filter(Boolean);
 
-        return {
-          ...rec,
-          id: `r_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
-          precio: precioAjustado,
-          ings: nuevosIngs
-        };
+        const idxExistenteRec = mapaNombreRecetaDestino.get(claveRec);
+
+        if (idxExistenteRec !== undefined) {
+          if (actualizarExistentes) {
+            const actualRec = db.recetas[idxExistenteRec];
+            db.recetas[idxExistenteRec] = {
+              ...actualRec,
+              nombre: rec.nombre,
+              rend: rec.rend,
+              precio: precioAjustado,
+              ings: nuevosIngs
+            };
+            actualizadasRec += 1;
+          }
+        } else {
+          db.recetas.push({
+            ...rec,
+            id: `r_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            precio: precioAjustado,
+            ings: nuevosIngs
+          });
+          mapaNombreRecetaDestino.set(claveRec, db.recetas.length - 1);
+          agregadasRec += 1;
+        }
       });
 
-      db.inventario = nuevoInventario;
-      db.recetas = nuevasRecetas;
       await guardar(true);
       reiniciarFormulariosSede();
       render();
-      alert(`Se copiaron ${nuevoInventario.length} insumo(s) y ${nuevasRecetas.length} receta(s) desde Sede El Tigre a ${cfgDestino.nombre}.`);
+      alert(
+        `Listo desde ${cfgOrigen.nombre}:\n` +
+        `• Insumos: ${agregadosInv} nuevo(s), ${actualizadosInv} actualizado(s).\n` +
+        `• Recetas: ${agregadasRec} nueva(s), ${actualizadasRec} actualizada(s).`
+      );
     }
 
     function tieneContenidoReal(obj) {
@@ -1904,9 +1985,11 @@
       document.querySelectorAll(".sede-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.sede === sedeActiva);
       });
-      const btnCopiar = document.getElementById("btn-copiar-el-tigre");
+      const btnCopiar = document.getElementById("btn-copiar-otra-sede");
       if (btnCopiar) {
-        btnCopiar.style.display = sedeActiva === "maracay" ? "inline-block" : "none";
+        const otraSede = sedeActiva === "maracay" ? SEDES.el_tigre : SEDES.maracay;
+        btnCopiar.textContent = `📋 Traer desde ${otraSede.nombre}`;
+        btnCopiar.title = `Traer recetas e insumos desde ${otraSede.nombre}`;
       }
     }
 
@@ -2768,7 +2851,7 @@
     /* EVENTOS DE LA APP */
     document.getElementById("btn-sede-el-tigre").onclick = () => cambiarSede("el_tigre");
     document.getElementById("btn-sede-maracay").onclick = () => cambiarSede("maracay");
-    document.getElementById("btn-copiar-el-tigre").onclick = copiarRecetasEInsumosDesdeElTigre;
+    document.getElementById("btn-copiar-otra-sede").onclick = traerRecetasEInsumosDeOtraSede;
 
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
