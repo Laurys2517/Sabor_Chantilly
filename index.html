@@ -2940,42 +2940,58 @@
             }
 
             const lineasComprasHtml = g.comprasOrdenadas.map((c) => {
-              const estadoTxt = c.incobrable
-                ? "No pagó"
-                : c.estaPagada
-                ? "Pagado"
-                : `Debe ${usd(c.saldo)}`;
-              const estadoColor = c.incobrable
-                ? "color:var(--danger);font-weight:700;"
-                : c.estaPagada
-                ? "color:var(--ok);font-weight:700;"
-                : "color:var(--danger);font-weight:800;";
+                const estadoTxt = c.incobrable
+                  ? "No pagó"
+                  : c.estaPagada
+                  ? "Pagado"
+                  : `Debe ${usd(c.saldo)}`;
+                const estadoColor = c.incobrable
+                  ? "color:var(--danger);font-weight:700;"
+                  : c.estaPagada
+                  ? "color:var(--ok);font-weight:700;"
+                  : "color:var(--danger);font-weight:800;";
+
+                return `
+                  <div class="compra-linea ${c.estaPagada ? "pagada" : "pendiente"}">
+                    <span><strong>${formatearDMA(c.fecha)}</strong> (${c.cant})</span>
+                    <span>· ${c.prodNombre || "Producto"}</span>
+                    <span style="${estadoColor}">[${estadoTxt}]</span>
+                    <button type="button" class="compra-mini-accion" onclick="editarVenta('${c.id}')" title="Editar esta compra">Editar</button>
+                    <button type="button" class="compra-mini-accion danger" onclick="delVenta('${c.id}')" title="Eliminar esta compra">✕</button>
+                  </div>
+                `;
+              }).join("");
+
+              const estaAbierta = clienteVentanaAbierta === g.clave;
+              const claveEnc = encodeURIComponent(g.clave);
+              const ultimaCompra = g.comprasOrdenadas[0];
 
               return `
-                <div class="compra-linea ${c.estaPagada ? "pagada" : "pendiente"}">
-                  <span><strong>${formatearDMA(c.fecha)}</strong> (${c.cant})</span>
-                  <span>· ${c.prodNombre || "Producto"}</span>
-                  <span style="${estadoColor}">[${estadoTxt}]</span>
-                  <button type="button" class="compra-mini-accion" onclick="editarVenta('${c.id}')" title="Editar esta compra">Editar</button>
-                  <button type="button" class="compra-mini-accion danger" onclick="delVenta('${c.id}')" title="Eliminar esta compra">✕</button>
-                </div>
-              `;
-            }).join("");
-
-               const ultimaCompra = g.comprasOrdenadas[0];
-
-            return `
-              <tr style="${tieneDeuda ? "background:#fffcfd;" : ""}">
-                <td><strong>${formatearDMA(g.ultimaFecha)}</strong></td>
-                <td>
-                  <div class="cliente-nombre-destacado">
-                    <span>${g.cliente}</span>
-                    <span class="badge ${tieneDeuda ? "badge-danger" : "badge-ok"}">${g.compras.length} compra(s)</span>
-                  </div>
-                  
-                  <div class="compras-lista-cliente">${lineasComprasHtml}</div>
-                </td>
-                <td>${g.resumenProductos || "—"}</td>
+                <tr style="${tieneDeuda ? "background:#fffcfd;" : ""}">
+                  <td><strong>${formatearDMA(g.ultimaFecha)}</strong></td>
+                  <td>
+                    <div class="cliente-nombre-destacado">
+                      <span>${g.cliente}</span>
+                      <span class="badge ${tieneDeuda ? "badge-danger" : "badge-ok"}">${g.compras.length} compra(s)</span>
+                    </div>
+                    <div class="compras-popover-wrap">
+                      <button
+                        type="button"
+                        class="btn-ver-compras ${tieneDeuda ? "has-deuda" : ""}"
+                        onclick="toggleVentanaCompras('${claveEnc}', event)"
+                      >
+                        ${estaAbierta ? "▲ Ocultar detalle" : `🛍️ Ver compras (${g.compras.length})`}
+                      </button>
+                      <div class="compras-flotante ${estaAbierta ? "open" : ""}" onclick="event.stopPropagation()">
+                        <div class="compras-flotante-head">
+                          <span>Compras de ${g.cliente}</span>
+                          <button type="button" class="compras-flotante-close" onclick="cerrarVentanaCompras()">✕</button>
+                        </div>
+                        <div class="compras-lista-cliente" style="margin-top:0;">${lineasComprasHtml}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${g.resumenProductos || "—"}</td>
                 <td><strong>${g.totalUnd}</strong></td>
                 <td>${usd(g.totalVendido)}<span class="sub-bs">${bs(g.totalVendido)}</span></td>
                 <td>
