@@ -506,7 +506,7 @@
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: var(--surface-soft); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 
     .panel { display: none; }
@@ -691,6 +691,21 @@
       font-size: 13px;
       color: var(--ink);
       background: #fff;
+    }
+    .compra-linea {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .compra-linea:last-child {
+      margin-bottom: 0;
     }
   </style>
 </head>
@@ -963,32 +978,26 @@
           </div>
 
           <div class="card">
-            <h3>Total por Cliente (Deudas Acumuladas)</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr><th>Cliente</th><th>Compras Pend.</th><th>Rango de Fechas</th><th>Deuda Total</th><th>Acciones</th></tr>
-                </thead>
-                <tbody id="clientes-deudas-body"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Ventas y Créditos</h3>
+              <h3 style="margin:0;">Clientes y Ventas (Detalle y Totales)</h3>
               <div class="pills">
-                <button type="button" class="pill active" data-f="todas">Todas</button>
-                <button type="button" class="pill" data-f="cred">Créditos</button>
+                <button type="button" class="pill active" data-f="cred">Con Deuda</button>
                 <button type="button" class="pill" data-f="pag">Pagadas</button>
+                <button type="button" class="pill" data-f="todas">Todas</button>
               </div>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Saldo</th><th>Estado</th><th>Acciones</th></tr>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Productos, Fechas y Detalle</th>
+                    <th>Compras</th>
+                    <th>Total / Deuda</th>
+                    <th>Acciones Generales</th>
+                  </tr>
                 </thead>
-                <tbody id="ventas-body"></tbody>
+                <tbody id="clientes-deudas-body"></tbody>
               </table>
             </div>
           </div>
@@ -1033,7 +1042,7 @@
             </div>
             <div class="form-group">
               <label for="l-nota">Detalle (ej. nombre del cliente o qué pasó)</label>
-              <input type="text" id="l-nota" placeholder="Ej. Se quemó una torta / Omar no pagó" />
+              <input type="text" id="l-nota" placeholder="Ej. Se dañó una torta / Fulano no pagó" />
             </div>
             <div class="btn-group-inline">
               <button type="submit" class="btn btn-primary" style="flex:1;" id="l-submit-btn">Guardar Pérdida</button>
@@ -1682,9 +1691,12 @@
       reiniciarFormulariosSede();
       render();
       alert(
-        `Listo desde ${cfgOrigen.nombre}:\n` +
-        `• Recetas nuevas agregadas: ${agregadasRec}\n` +
-        `• Insumos nuevos creados para esas recetas: ${insumosFaltantesAgregados}\n` +
+        `Listo desde ${cfgOrigen.nombre}:
+` +
+        `• Recetas nuevas agregadas: ${agregadasRec}
+` +
+        `• Insumos nuevos creados para esas recetas: ${insumosFaltantesAgregados}
+` +
         `• Tus recetas y precios de insumos existentes se mantuvieron intactos.`
       );
     }
@@ -1731,8 +1743,10 @@
       reiniciarFormulariosSede();
       render();
       alert(
-        `Listo desde ${cfgOrigen.nombre}:\n` +
-        `• Insumos nuevos agregados: ${agregados}\n` +
+        `Listo desde ${cfgOrigen.nombre}:
+` +
+        `• Insumos nuevos agregados: ${agregados}
+` +
         `• Tus insumos actuales quedaron intactos.`
       );
     }
@@ -1751,7 +1765,7 @@
 
     let sedeActiva = obtenerSedeInicial();
     let db = cargarDatosDeSede(sedeActiva);
-    let filtroVenta = "todas";
+    let filtroVenta = "cred";
     let filtroMesVentas = fechaHoyIso().slice(0, 7);
     let filtroDeudaPlat = "todas";
     let modoStat = "semana";
@@ -2436,8 +2450,7 @@
       renderSelectProdPerdida();
       renderStock();
       renderHistorialProduccion();
-      renderDeudasPorCliente();
-      renderVentas();
+      renderListaUnificadaClientes();
       renderPerdidasPanel();
       renderDeudasPanel(ganGlobal, perdGlobal, deudasTotales, balanceNetoGlobal);
       renderRecetas();
@@ -2667,7 +2680,7 @@
       const term = normalizarCliente(consultaCliente);
 
       if (!term) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Escribe el nombre de un cliente arriba y pulsa <strong>Buscar</strong> para ver su deuda total y abonar o saldar.</div>`;
+        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Escribe el nombre de un cliente arriba y pulsa <strong>Buscar</strong> para ver su deuda total, productos y acciones.</div>`;
         return;
       }
 
@@ -2694,11 +2707,25 @@
         const detalleHtml = pendientes.length
           ? `<div class="table-wrap" style="margin-top:10px;">
               <table>
-                <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Saldo</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Saldo</th><th>Acciones</th></tr></thead>
                 <tbody>
                   ${pendientes.map((v) => {
                     const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
-                    return `<tr><td>${formatearDMA(v.fecha)}</td><td>${v.prodNombre}</td><td>${v.cant}</td><td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td></tr>`;
+                    return `
+                      <tr>
+                        <td>${formatearDMA(v.fecha)}</td>
+                        <td>${v.prodNombre}</td>
+                        <td>${v.cant}</td>
+                        <td>${usd(saldo)} <small style="color:var(--muted);">(${bs(saldo)})</small></td>
+                        <td>
+                          <div class="acciones-venta">
+                            <button type="button" class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button>
+                            <button type="button" class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>
+                            <button type="button" class="btn btn-danger" onclick="noPagoVenta('${v.id}')" title="Pasar saldo pendiente a Pérdidas">No pagó</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
                   }).join("")}
                 </tbody>
               </table>
@@ -2713,7 +2740,7 @@
                 <div style="font-size:13px;margin-top:2px;">Deuda total: <strong>${usd(g.deuda)}</strong> · <span style="color:var(--primary-dark);font-weight:700;">${bs(g.deuda)}</span></div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${g.deuda > 0.009 ? `<button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar</button> <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>` : ""}
+                ${g.deuda > 0.009 ? `<button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar Todo</button> <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar Todo</button>` : ""}
               </div>
             </div>
             ${detalleHtml}
@@ -2791,49 +2818,115 @@
       }
     }
 
-    function renderDeudasPorCliente() {
+    function renderListaUnificadaClientes() {
+      const term = normalizarCliente(consultaCliente);
+      const baseVentas = ventasDelMesSeleccionado();
       const grupos = new Map();
-      db.ventas.forEach((v) => {
-        const saldo = Math.max(0, Number(v.total || 0) - Number(v.abonado || 0));
-        if (saldo <= 0.009) return;
+
+      baseVentas.forEach((v) => {
+        const total = Number(v.total || 0);
+        const abonado = Number(v.abonado || 0);
+        const saldo = Math.max(0, total - abonado);
+        const esPendiente = saldo > 0.009;
+
+        if (filtroVenta === "cred" && !esPendiente) return;
+        if (filtroVenta === "pag" && esPendiente) return;
+
         const nombreMostrar = String(v.cliente || "Sin nombre").trim() || "Sin nombre";
         const clave = normalizarCliente(nombreMostrar);
+        if (
+          term &&
+          !clave.includes(term) &&
+          !normalizarCliente(v.prodNombre).includes(term)
+        ) {
+          return;
+        }
+
         if (!grupos.has(clave)) {
           grupos.set(clave, {
             clave,
             cliente: nombreMostrar,
             cantidadCompras: 0,
             totalDeuda: 0,
-            fechas: []
+            totalVendido: 0,
+            ventas: []
           });
         }
         const g = grupos.get(clave);
         g.cantidadCompras += 1;
+        g.totalVendido += total;
         g.totalDeuda += saldo;
-        if (v.fecha) g.fechas.push(v.fecha);
+        g.ventas.push(v);
       });
 
-      const lista = Array.from(grupos.values()).sort((a, b) => b.totalDeuda - a.totalDeuda);
-      document.getElementById("clientes-deudas-body").innerHTML = lista.length
+      const lista = Array.from(grupos.values()).sort(
+        (a, b) => b.totalDeuda - a.totalDeuda || b.totalVendido - a.totalVendido
+      );
+      const tbody = document.getElementById("clientes-deudas-body");
+      if (!tbody) return;
+
+      tbody.innerHTML = lista.length
         ? lista.map((g) => {
-            const ordenadas = [...g.fechas].sort();
-            const rango = ordenadas.length > 1
-              ? `${formatearDMA(ordenadas[0])} → ${formatearDMA(ordenadas[ordenadas.length - 1])}`
-              : (ordenadas[0] ? formatearDMA(ordenadas[0]) : "—");
+            const tieneDeuda = g.totalDeuda > 0.009;
+            const montoMostrar = tieneDeuda ? g.totalDeuda : g.totalVendido;
+
+            const detalleComprasHtml = g.ventas.map((v) => {
+              const total = Number(v.total || 0);
+              const abonado = Number(v.abonado || 0);
+              const saldo = Math.max(0, total - abonado);
+              const ok = saldo <= 0.009;
+              const r = db.recetas.find((x) => x.id === v.prodId);
+              const precioLista = r ? Number(r.precio || 0) : Number(v.precioUnit || 0);
+              const precioCobrado = v.precioUnit !== undefined ? Number(v.precioUnit) : (v.cant > 0 ? total / Number(v.cant) : total);
+              const tieneDesc = precioLista > 0 && precioCobrado < precioLista - 0.001;
+
+              return `
+                <div class="compra-linea">
+                  <div>
+                    <strong>${formatearDMA(v.fecha)}</strong> · <strong>${v.cant}x ${v.prodNombre}</strong>
+                    ${tieneDesc ? `<span class="sub-bs">Desc.: ${usd(precioCobrado)} c/u</span>` : ""}
+                    <span class="sub-bs">
+                      Total: ${usd(total)} (${bs(total)}) ·
+                      ${ok
+                        ? `<strong style="color:var(--ok);">Pagado</strong>`
+                        : `<strong style="color:var(--warn);">Pendiente: ${usd(saldo)} (${bs(saldo)})</strong>`}
+                    </span>
+                  </div>
+                  <div class="acciones-venta">
+                    <button type="button" class="btn btn-warn" onclick="editarVenta('${v.id}')">Editar</button>
+                    ${!ok ? `
+                      <button type="button" class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button>
+                      <button type="button" class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>
+                      <button type="button" class="btn btn-danger" onclick="noPagoVenta('${v.id}')" title="Pasar saldo pendiente a Pérdidas">No pagó</button>
+                    ` : ""}
+                    <button type="button" class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
             return `
               <tr>
                 <td><strong>${g.cliente}</strong></td>
+                <td>${detalleComprasHtml}</td>
                 <td>${g.cantidadCompras} compra(s)</td>
-                <td>${rango}</td>
-                <td><strong>${usd(g.totalDeuda)}</strong><span class="sub-bs">${bs(g.totalDeuda)}</span></td>
                 <td>
-                  <button class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar Total</button>
-                  <button class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar</button>
+                  <strong>${usd(montoMostrar)}</strong>
+                  <span class="sub-bs">${bs(montoMostrar)}</span>
+                  <span class="badge ${tieneDeuda ? "badge-warn" : "badge-ok"}">${tieneDeuda ? "Debe" : "Pagado"}</span>
+                </td>
+                <td>
+                  <div class="acciones-venta">
+                    ${tieneDeuda ? `
+                      <button type="button" class="btn btn-warn" onclick="abonarCliente('${encodeURIComponent(g.clave)}')">Abonar Total</button>
+                      <button type="button" class="btn btn-ok" onclick="saldarCliente('${encodeURIComponent(g.clave)}')">Saldar Todo</button>
+                    ` : `<span class="badge badge-ok">Al día</span>`}
+                  </div>
                 </td>
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="5" style="color:var(--muted);">No hay clientes con deuda acumulada.</td></tr>`;
+        : `<tr><td colspan="5" style="color:var(--muted);">No hay clientes ni ventas en este filtro.</td></tr>`;
     }
 
     window.abonarCliente = function(claveEncoded) {
@@ -2877,44 +2970,42 @@
       render();
     };
 
-    function renderVentas() {
-      const term = normalizarCliente(consultaCliente);
-      const list = ventasDelMesSeleccionado().filter((v) => {
-        const saldo = Number(v.total) - Number(v.abonado);
-        const pasaEstado = filtroVenta === "cred" ? saldo > 0.009 : filtroVenta === "pag" ? saldo <= 0.009 : true;
-        const pasaCliente = term ? normalizarCliente(v.cliente).includes(term) : true;
-        return pasaEstado && pasaCliente;
+    window.noPagoVenta = function(id) {
+      const v = db.ventas.find((x) => x.id === id);
+      if (!v) return;
+
+      const total = Number(v.total || 0);
+      const abonado = Number(v.abonado || 0);
+      const saldoPendiente = Math.max(0, total - abonado);
+
+      if (saldoPendiente <= 0.009) {
+        alert("Esta venta ya no tiene saldo pendiente por cobrar.");
+        return;
+      }
+
+      const confirmar = confirm(
+        `¿Pasar el saldo pendiente de ${v.cliente || "este cliente"} por ${usd(saldoPendiente)} (${bs(saldoPendiente)}) a Pérdidas?`
+      );
+      if (!confirmar) return;
+
+      if (!Array.isArray(db.perdidas)) db.perdidas = [];
+
+      db.perdidas.unshift({
+        id: "l_" + Date.now(),
+        fecha: fechaHoyIso(),
+        tipo: "No pagado",
+        prodId: v.prodId || "",
+        prodNombre: v.prodNombre || "",
+        cant: Math.max(1, Math.round(Number(v.cant || 1))),
+        monto: saldoPendiente,
+        nota: `No pagó${v.cliente ? " — " + v.cliente : ""}`
       });
 
-      document.getElementById("ventas-body").innerHTML = list.length
-        ? list.map((v) => {
-            const saldo = Math.max(0, Number(v.total) - Number(v.abonado));
-            const ok = saldo <= 0.009;
-            const r = db.recetas.find((x) => x.id === v.prodId);
-            const precioLista = r ? Number(r.precio || 0) : Number(v.precioUnit || 0);
-            const precioCobrado = v.precioUnit !== undefined ? Number(v.precioUnit) : (v.cant > 0 ? Number(v.total || 0) / Number(v.cant) : Number(v.total || 0));
-            const tieneDesc = precioLista > 0 && precioCobrado < precioLista - 0.001;
-            return `
-              <tr>
-                <td><strong>${formatearDMA(v.fecha)}</strong></td>
-                <td>${v.cliente}</td>
-                <td>${v.prodNombre}${tieneDesc ? `<span class="sub-bs">Desc.: ${usd(precioCobrado)} c/u</span>` : ""}</td>
-                <td>${v.cant}</td>
-                <td>${usd(v.total)}<span class="sub-bs">${bs(v.total)}</span></td>
-                <td>${usd(saldo)}<span class="sub-bs">${bs(saldo)}</span></td>
-                <td><span class="badge ${ok ? "badge-ok" : "badge-warn"}">${ok ? "Pagado" : "Crédito"}</span></td>
-                <td>
-                  <div class="acciones-venta">
-                    <button class="btn btn-warn" onclick="editarVenta('${v.id}')">Editar</button>
-                    ${!ok ? `<button class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button> <button class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>` : ""}
-                    <button class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button><button class="btn btn-danger" onclick="noPagoVenta('${v.id}')" title="Pasar saldo pendiente a Pérdidas">No pagó</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="8" style="color:var(--muted);">No hay ventas en este filtro.</td></tr>`;
-    }
+      v.abonado = total;
+
+      guardar();
+      render();
+    };
 
     window.abonar = function(id) {
       const v = db.ventas.find((x) => x.id === id);
@@ -2944,43 +3035,6 @@
       guardar();
       render();
     };
-
-window.noPagoVenta = function(id) {
-  const v = db.ventas.find((x) => x.id === id);
-  if (!v) return;
-
-  const total = Number(v.total || 0);
-  const abonado = Number(v.abonado || 0);
-  const saldoPendiente = Math.max(0, total - abonado);
-
-  if (saldoPendiente <= 0.009) {
-    alert("Esta venta ya no tiene saldo pendiente por cobrar.");
-    return;
-  }
-
-  const confirmar = confirm(
-    `¿Pasar el saldo pendiente de ${v.cliente || "este cliente"} por ${usd(saldoPendiente)} (${bs(saldoPendiente)}) a Pérdidas?`
-  );
-  if (!confirmar) return;
-
-  if (!Array.isArray(db.perdidas)) db.perdidas = [];
-
-  db.perdidas.unshift({
-    id: "l_" + Date.now(),
-    fecha: fechaHoyIso(),
-    tipo: "No pagado",
-    prodId: v.prodId || "",
-    prodNombre: v.prodNombre || "",
-    cant: Math.max(1, Math.round(Number(v.cant || 1))),
-    monto: saldoPendiente,
-    nota: `No pagó${v.cliente ? " — " + v.cliente : ""}`
-  });
-
-  v.abonado = total;
-
-  guardar();
-  render();
-};
 
     function addIngRow(selectedId = "", qty = 1) {
       const box = document.getElementById("r-ings");
@@ -3115,7 +3169,7 @@ window.noPagoVenta = function(id) {
       const inp = document.getElementById("buscar-cliente-input");
       if (inp && inp.value !== consultaCliente) inp.value = consultaCliente;
       renderBusquedaCliente();
-      renderVentas();
+      renderListaUnificadaClientes();
     }
 
     function escaparCeldaCsv(val) {
@@ -3173,7 +3227,8 @@ window.noPagoVenta = function(id) {
         ].map(escaparCeldaCsv).join(";");
       });
 
-      const csvContent = "\uFEFF" + [encabezados.map(escaparCeldaCsv).join(";"), ...filas].join("\r\n");
+      const csvContent = "﻿" + [encabezados.map(escaparCeldaCsv).join(";"), ...filas].join("
+");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3389,7 +3444,7 @@ window.noPagoVenta = function(id) {
         document.querySelectorAll(".pill[data-f]").forEach((x) => x.classList.remove("active"));
         p.classList.add("active");
         filtroVenta = p.dataset.f;
-        renderVentas();
+        renderListaUnificadaClientes();
       };
     });
 
@@ -3594,7 +3649,8 @@ window.noPagoVenta = function(id) {
         }
         if (cant > disp) {
           const seguir = confirm(
-            `Solo hay ${disp} und. disponibles en stock de "${r.nombre}" y estás registrando ${cant} und.\n¿Deseas guardar la venta de todas formas?`
+            `Solo hay ${disp} und. disponibles en stock de "${r.nombre}" y estás registrando ${cant} und.
+¿Deseas guardar la venta de todas formas?`
           );
           if (!seguir) return;
         }
