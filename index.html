@@ -144,6 +144,45 @@
       color: #8a5a10;
     }
 
+    .sede-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .sede-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .sede-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+
+    .sede-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ffe7f0;
+      border: 1px solid #f2bdd2;
+      color: var(--primary-dark);
+    }
+
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -637,6 +676,7 @@
         <div>
           <h1>Sabor Chantilly</h1>
           <div class="header-meta">
+            <span class="sede-badge" id="sede-activa-badge">📍 Sede El Tigre</span>
             <span class="sync-pill" id="sync-status">🔄 Conectando...</span>
             <span class="rate-date-badge" id="rate-date-badge">📅 Fecha tasa: —</span>
           </div>
@@ -644,6 +684,10 @@
       </div>
 
       <div class="controls">
+        <div class="sede-switch" role="group" aria-label="Seleccionar sede">
+          <button type="button" class="sede-btn active" id="btn-sede-el-tigre" data-sede="el_tigre">Sede El Tigre</button>
+          <button type="button" class="sede-btn" id="btn-sede-maracay" data-sede="maracay">Sede Maracay</button>
+        </div>
         <div class="rate-box">
           <label for="tasa">Tasa BCV:</label>
           <input type="text" inputmode="decimal" id="tasa" value="928.5454" />
@@ -674,7 +718,7 @@
     <!-- PANEL: SOLO CARTA DE PRESENTACIÓN -->
     <div class="panel active" id="tab-panel">
       <div class="card">
-        <h3>Carta de Presentación — Sabor Chantilly</h3>
+        <h3 id="carta-titulo-sede">Carta de Presentación — Sede El Tigre</h3>
         <div class="carta-grid" id="carta-productos"></div>
       </div>
     </div>
@@ -1054,11 +1098,13 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const ACCESS_KEY = "Amor2021";
     const AUTH_SESSION_KEY = "sabor_chantilly_auth_ok";
-    const KEY = "sabor_chantilly_datos";
+    const SEDE_ACTIVA_KEY = "sabor_chantilly_sede_activa";
+    const KEY_PREFIX = "sabor_chantilly_datos_";
+    const LEGACY_SINGLE_KEY = "sabor_chantilly_datos";
     const LEGACY_KEYS = [
       "sabor_chantilly_v7",
       "sabor_chantilly_v6",
@@ -1068,6 +1114,21 @@
       "sabor_chantilly_v2",
       "sabor_chantilly_app_v1"
     ];
+
+    const SEDES = {
+      el_tigre: {
+        id: "el_tigre",
+        nombre: "Sede El Tigre",
+        precioImposible: 5.0,
+        precioQuesillo: 3.5
+      },
+      maracay: {
+        id: "maracay",
+        nombre: "Sede Maracay",
+        precioImposible: 4.5,
+        precioQuesillo: 3.5
+      }
+    };
 
     const firebaseConfig = {
       apiKey: "AIzaSyBMXekc7bqAfr_8oxVheY2lzWji-JY_IgU",
@@ -1082,7 +1143,7 @@
 
     const app = initializeApp(firebaseConfig);
     const rtdb = getDatabase(app);
-    const dbRef = ref(rtdb, "sabor_chantilly/app_data");
+    const legacyDbRef = ref(rtdb, "sabor_chantilly/app_data");
 
     function fechaHoyIso() {
       const d = new Date();
@@ -1150,20 +1211,37 @@
       deudas: []
     };
 
-    function normalizarDatos(rawObj) {
+    function normalizarCliente(nombre) {
+      return String(nombre || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function normalizarDatos(rawObj, sedeId = "el_tigre") {
       if (!rawObj || typeof rawObj !== "object") {
         return JSON.parse(JSON.stringify(VACIO));
       }
+      const cfgSede = SEDES[sedeId] || SEDES.el_tigre;
       const inv = Array.isArray(rawObj.inventario) ? rawObj.inventario : [];
       const recs = Array.isArray(rawObj.recetas)
-        ? rawObj.recetas.map((r) => ({
-            ...r,
-            ings: Array.isArray(r.ings)
-              ? r.ings
-              : Array.isArray(r.ingredientes)
-              ? r.ingredientes.map((ing) => ({ id: ing.insumoId || ing.id, cant: ing.cantidad ?? ing.cant }))
-              : []
-          }))
+        ? rawObj.recetas.map((r) => {
+            const nombreLimpio = normalizarCliente(r.nombre);
+            let precio = Number(r.precio ?? 0);
+            if (r.precio === undefined) {
+              if (nombreLimpio.includes("imposible")) {
+                precio = cfgSede.precioImposible;
+              } else if (nombreLimpio.includes("quesillo")) {
+                precio = cfgSede.precioQuesillo;
+              }
+            }
+            return {
+              ...r,
+              precio,
+              ings: Array.isArray(r.ings)
+                ? r.ings
+                : Array.isArray(r.ingredientes)
+                ? r.ingredientes.map((ing) => ({ id: ing.insumoId || ing.id, cant: ing.cantidad ?? ing.cant }))
+                : []
+            };
+          })
         : [];
       const prods = Array.isArray(rawObj.produccion)
         ? rawObj.produccion.map((p) => {
@@ -1222,33 +1300,69 @@
       };
     }
 
-    function cargarDatosIniciales() {
-      const actual = localStorage.getItem(KEY);
+    function obtenerSedeInicial() {
+      const saved = localStorage.getItem(SEDE_ACTIVA_KEY);
+      return saved === "maracay" ? "maracay" : "el_tigre";
+    }
+
+    function keySedeLocal(sedeId) {
+      return `${KEY_PREFIX}${sedeId}`;
+    }
+
+    function refSedeFirebase(sedeId) {
+      return ref(rtdb, `sabor_chantilly/sedes/${sedeId}`);
+    }
+
+    function cargarDatosDeSede(sedeId) {
+      const keySede = keySedeLocal(sedeId);
+      const actual = localStorage.getItem(keySede);
       if (actual) {
         try {
-          return normalizarDatos(JSON.parse(actual));
+          return normalizarDatos(JSON.parse(actual), sedeId);
         } catch (e) {}
       }
-      for (const oldKey of LEGACY_KEYS) {
-        const viejo = localStorage.getItem(oldKey);
-        if (viejo) {
+      if (sedeId === "el_tigre") {
+        const legacyActual = localStorage.getItem(LEGACY_SINGLE_KEY);
+        if (legacyActual) {
           try {
-            const migrado = normalizarDatos(JSON.parse(viejo));
-            localStorage.setItem(KEY, JSON.stringify(migrado));
+            const migrado = normalizarDatos(JSON.parse(legacyActual), "el_tigre");
+            localStorage.setItem(keySede, JSON.stringify(migrado));
             return migrado;
           } catch (e) {}
+        }
+        for (const oldKey of LEGACY_KEYS) {
+          const viejo = localStorage.getItem(oldKey);
+          if (viejo) {
+            try {
+              const migrado = normalizarDatos(JSON.parse(viejo), "el_tigre");
+              localStorage.setItem(keySede, JSON.stringify(migrado));
+              return migrado;
+            } catch (e) {}
+          }
         }
       }
       return JSON.parse(JSON.stringify(VACIO));
     }
 
-    let db = cargarDatosIniciales();
+    function tieneContenidoReal(obj) {
+      if (!obj || typeof obj !== "object") return false;
+      return Boolean(
+        (Array.isArray(obj.ventas) && obj.ventas.length) ||
+        (Array.isArray(obj.produccion) && obj.produccion.length) ||
+        (Array.isArray(obj.recetas) && obj.recetas.length) ||
+        (Array.isArray(obj.inventario) && obj.inventario.length) ||
+        (Array.isArray(obj.deudas) && obj.deudas.length)
+      );
+    }
+
+    let sedeActiva = obtenerSedeInicial();
+    let db = cargarDatosDeSede(sedeActiva);
     let filtroVenta = "todas";
     let filtroDeudaPlat = "todas";
     let modoStat = "semana";
     let consultaCliente = "";
     let aplicandoRemoto = false;
-    let firebaseInicializado = false;
+    let unsubscribeSede = null;
 
     function actualizarEstadoSync(texto, color = "var(--muted)") {
       const el = document.getElementById("sync-status");
@@ -1259,14 +1373,19 @@
     }
 
     async function guardar(forzarSubida = false) {
-      localStorage.setItem(KEY, JSON.stringify(db));
+      const sedeActual = sedeActiva;
+      localStorage.setItem(keySedeLocal(sedeActual), JSON.stringify(db));
       if (aplicandoRemoto && !forzarSubida) return;
       try {
         actualizarEstadoSync("☁️ Guardando...", "var(--warn)");
-        await set(dbRef, normalizarDatos(db));
-        actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+        await set(refSedeFirebase(sedeActual), normalizarDatos(db, sedeActual));
+        if (sedeActiva === sedeActual) {
+          actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+        }
       } catch (e) {
-        actualizarEstadoSync("🟠 Solo local (sin conexión)", "var(--warn)");
+        if (sedeActiva === sedeActual) {
+          actualizarEstadoSync("🟠 Solo local (sin conexión)", "var(--warn)");
+        }
       }
     }
 
@@ -1283,10 +1402,6 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
-    }
-
-    function normalizarCliente(nombre) {
-      return String(nombre || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
     function costoReceta(r) {
@@ -1610,19 +1725,25 @@
     };
 
     function renderCartaPresentacion() {
+      const cfgSede = SEDES[sedeActiva] || SEDES.el_tigre;
+      const tituloSede = document.getElementById("carta-titulo-sede");
+      if (tituloSede) {
+        tituloSede.textContent = `Carta de Presentación — ${cfgSede.nombre}`;
+      }
+
       const recQuesillo = db.recetas.find((r) => normalizarCliente(r.nombre).includes("quesillo"));
       const recTorta = db.recetas.find((r) => normalizarCliente(r.nombre).includes("imposible") || normalizarCliente(r.nombre).includes("torta"));
 
       const vitrina = [
         {
           titulo: recQuesillo ? recQuesillo.nombre : "Quesillos en Envase de 300g",
-          precio: recQuesillo ? Number(recQuesillo.precio || 0) : 3.5,
+          precio: recQuesillo ? Number(recQuesillo.precio ?? cfgSede.precioQuesillo) : cfgSede.precioQuesillo,
           imgSrc: "quesillos-250g.jpg",
           desc: "Cremoso con baño de caramelo dorado en envase de 300g."
         },
         {
           titulo: recTorta ? recTorta.nombre : "Torta Imposible por Porciones",
-          precio: recTorta ? Number(recTorta.precio || 0) : 5.0,
+          precio: recTorta ? Number(recTorta.precio ?? cfgSede.precioImposible) : cfgSede.precioImposible,
           imgSrc: "torta-imposible.jpg",
           desc: "Quesillo cremoso sobre bizcocho húmedo de chocolate en porciones."
         }
@@ -1653,7 +1774,18 @@
       `).join("");
     }
 
+    function actualizarCabeceraSede() {
+      const cfgSede = SEDES[sedeActiva] || SEDES.el_tigre;
+      const badge = document.getElementById("sede-activa-badge");
+      if (badge) badge.textContent = `📍 ${cfgSede.nombre}`;
+      document.querySelectorAll(".sede-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sede === sedeActiva);
+      });
+    }
+
     function render() {
+      actualizarCabeceraSede();
+
       const tasaEl = document.getElementById("tasa");
       if (tasaEl && document.activeElement !== tasaEl) {
         tasaEl.value = db.tasa;
@@ -2186,13 +2318,14 @@
     }
 
     function resetRecForm() {
+      const cfgSede = SEDES[sedeActiva] || SEDES.el_tigre;
       document.getElementById("r-edit-id").value = "";
       document.getElementById("rec-form-title").textContent = "Nueva Receta";
       document.getElementById("r-submit-btn").textContent = "Guardar Receta";
       document.getElementById("r-cancel-btn").style.display = "none";
       document.getElementById("form-receta").reset();
       document.getElementById("r-rend").value = 1;
-      document.getElementById("r-precio").value = 2.5;
+      document.getElementById("r-precio").value = cfgSede.precioImposible.toFixed(2);
       document.getElementById("r-ings").innerHTML = "";
       addIngRow();
     }
@@ -2317,8 +2450,10 @@
         alert("No hay ventas registradas para exportar.");
         return;
       }
+      const cfgSede = SEDES[sedeActiva] || SEDES.el_tigre;
       const tasa = Number(db.tasa || 1);
       const encabezados = [
+        "Sede",
         "Fecha",
         "Cliente",
         "Producto",
@@ -2343,6 +2478,7 @@
         const estado = saldo <= 0.009 ? "Pagado" : "Crédito";
 
         return [
+          cfgSede.nombre,
           formatearDMA(v.fecha),
           v.cliente || "",
           v.prodNombre || "",
@@ -2365,9 +2501,79 @@
       const a = document.createElement("a");
       const hoy = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `ventas-sabor-chantilly-${hoy}.csv`;
+      a.download = `ventas-${sedeActiva}-${hoy}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function reiniciarFormulariosSede() {
+      consultaCliente = "";
+      resetProdForm();
+      resetVentaForm();
+      resetDeudaForm();
+      resetInvForm();
+      resetRecForm();
+    }
+
+    async function cambiarSede(nuevaSede) {
+      if (!SEDES[nuevaSede] || nuevaSede === sedeActiva) return;
+      sedeActiva = nuevaSede;
+      localStorage.setItem(SEDE_ACTIVA_KEY, sedeActiva);
+      db = cargarDatosDeSede(sedeActiva);
+      reiniciarFormulariosSede();
+      render();
+      conectarEscuchaSede(sedeActiva);
+    }
+
+    function conectarEscuchaSede(sedeId) {
+      if (typeof unsubscribeSede === "function") {
+        unsubscribeSede();
+        unsubscribeSede = null;
+      }
+
+      const targetRef = refSedeFirebase(sedeId);
+      let inicializadoEnSede = false;
+      actualizarEstadoSync("🔄 Conectando...", "var(--muted)");
+
+      unsubscribeSede = onValue(
+        targetRef,
+        async (snapshot) => {
+          if (sedeActiva !== sedeId) return;
+          aplicandoRemoto = true;
+          try {
+            if (snapshot.exists()) {
+              db = normalizarDatos(snapshot.val(), sedeId);
+              localStorage.setItem(keySedeLocal(sedeId), JSON.stringify(db));
+              actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+            } else if (!inicializadoEnSede) {
+              if (sedeId === "el_tigre" && !tieneContenidoReal(db)) {
+                try {
+                  const legacySnap = await get(legacyDbRef);
+                  if (legacySnap.exists()) {
+                    db = normalizarDatos(legacySnap.val(), "el_tigre");
+                    localStorage.setItem(keySedeLocal("el_tigre"), JSON.stringify(db));
+                  }
+                } catch (e) {}
+              }
+              await set(targetRef, normalizarDatos(db, sedeId));
+              if (sedeActiva === sedeId) {
+                actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
+              }
+            }
+            inicializadoEnSede = true;
+            if (sedeActiva === sedeId) {
+              render();
+            }
+          } finally {
+            aplicandoRemoto = false;
+          }
+        },
+        () => {
+          if (sedeActiva === sedeId) {
+            actualizarEstadoSync("🟠 Solo local (revisar reglas)", "var(--warn)");
+          }
+        }
+      );
     }
 
     /* AUTENTICACIÓN CON CLAVE */
@@ -2404,6 +2610,9 @@
     };
 
     /* EVENTOS DE LA APP */
+    document.getElementById("btn-sede-el-tigre").onclick = () => cambiarSede("el_tigre");
+    document.getElementById("btn-sede-maracay").onclick = () => cambiarSede("maracay");
+
     document.getElementById("btn-exportar-excel").onclick = exportarVentasExcel;
 
     document.getElementById("buscar-cliente-input").oninput = (e) => aplicarBusqueda(e.target.value);
@@ -2415,11 +2624,15 @@
     document.getElementById("btn-limpiar-busqueda").onclick = () => aplicarBusqueda("");
 
     document.getElementById("btn-respaldar").onclick = () => {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const payload = {
+        sede: sedeActiva,
+        datos: normalizarDatos(db, sedeActiva)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "respaldo-sabor-chantilly.json";
+      a.download = `respaldo-sabor-chantilly-${sedeActiva}.json`;
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -2434,15 +2647,13 @@
       const reader = new FileReader();
       reader.onload = async (ev) => {
         try {
-          db = normalizarDatos(JSON.parse(ev.target.result));
+          const parsed = JSON.parse(ev.target.result);
+          const origenDatos = parsed && parsed.datos && typeof parsed.datos === "object" ? parsed.datos : parsed;
+          db = normalizarDatos(origenDatos, sedeActiva);
           await guardar(true);
-          resetProdForm();
-          resetVentaForm();
-          resetDeudaForm();
-          resetInvForm();
-          resetRecForm();
+          reiniciarFormulariosSede();
           render();
-          alert("Respaldo restaurado y sincronizado correctamente.");
+          alert(`Respaldo restaurado y sincronizado en ${SEDES[sedeActiva].nombre}.`);
         } catch (err) {
           alert("El archivo de respaldo no es válido.");
         }
@@ -2767,37 +2978,13 @@
       render();
     };
 
-    /* ESCUCHA EN TIEMPO REAL DESDE FIREBASE */
-    onValue(
-      dbRef,
-      (snapshot) => {
-        aplicandoRemoto = true;
-        try {
-          if (snapshot.exists()) {
-            db = normalizarDatos(snapshot.val());
-            localStorage.setItem(KEY, JSON.stringify(db));
-            actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
-          } else if (!firebaseInicializado) {
-            set(dbRef, normalizarDatos(db));
-            actualizarEstadoSync("🟢 Sincronizado", "var(--ok)");
-          }
-          firebaseInicializado = true;
-          render();
-        } finally {
-          aplicandoRemoto = false;
-        }
-      },
-      () => {
-        actualizarEstadoSync("🟠 Solo local (revisar reglas)", "var(--warn)");
-      }
-    );
-
     verificarSesionInicial();
     document.getElementById("p-fecha").valueAsDate = new Date();
     document.getElementById("v-fecha").valueAsDate = new Date();
     document.getElementById("d-fecha").valueAsDate = new Date();
     addIngRow();
     render();
+    conectarEscuchaSede(sedeActiva);
   </script>
 </body>
 </html>
