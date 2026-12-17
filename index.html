@@ -18,8 +18,23 @@
       --warn: #c77b16;
       --danger: #c63d4f;
       --border: #f3d5e0;
+      --badge-bg: #ffe7f0;
+      --badge-border: #f2bdd2;
       --shadow: 0 8px 24px rgba(43, 29, 25, 0.06);
       --radius: 14px;
+    }
+
+    body.sede-maracay {
+      --bg: #e6f7f8;
+      --surface: #ffffff;
+      --surface-soft: #effbfb;
+      --ink: #16282c;
+      --muted: #4f6b70;
+      --primary: #1e9aa8;
+      --primary-dark: #157580;
+      --border: #c8eaed;
+      --badge-bg: #daf3f5;
+      --badge-border: #a8dce1;
     }
 
     * { box-sizing: border-box; }
@@ -27,8 +42,9 @@
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, sans-serif;
-      background: #fdebf1;
+      background: var(--bg);
       color: var(--ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     /* PANTALLA DE ACCESO */
@@ -163,6 +179,7 @@
       padding: 6px 11px;
       border-radius: 8px;
       cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .sede-btn.active {
@@ -178,8 +195,8 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      background: #ffe7f0;
-      border: 1px solid #f2bdd2;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
       color: var(--primary-dark);
     }
 
@@ -281,6 +298,7 @@
       border-radius: 7px;
       font-weight: 700;
       background: #fff;
+      color: var(--ink);
     }
 
     .rate-box input[type="date"] {
@@ -300,9 +318,11 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
     .btn-ok { background: #e6f6ee; color: var(--ok); padding: 5px 9px; font-size: 12px; }
     .btn-warn { background: #fff4e4; color: var(--warn); padding: 5px 9px; font-size: 12px; }
@@ -403,6 +423,10 @@
       overflow: hidden;
     }
 
+    body.sede-maracay .carta-media {
+      background: linear-gradient(135deg, #d7f3f5, #fff8ea);
+    }
+
     @media (max-width: 600px) {
       .carta-media { height: 220px; }
     }
@@ -484,6 +508,8 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       font-size: 14px;
+      color: var(--ink);
+      background: #fff;
     }
 
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -514,8 +540,9 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      color: var(--ink);
     }
-    .pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .pill.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
 
     .stat-row {
       background: var(--surface-soft);
@@ -524,7 +551,7 @@
       padding: 9px 12px;
     }
     .stat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 5px; }
-    .stat-track { height: 9px; background: #f3d5e0; border-radius: 999px; overflow: hidden; }
+    .stat-track { height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; }
     .stat-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
     .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
@@ -552,6 +579,8 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       font-size: 14px;
+      color: var(--ink);
+      background: #fff;
     }
     .cliente-resumen-box {
       background: var(--surface-soft);
@@ -1990,13 +2019,16 @@
     }
 
     function actualizarCabeceraSede() {
+      const esMaracay = sedeActiva === "maracay";
+      document.body.classList.toggle("sede-maracay", esMaracay);
+
       const cfgSede = SEDES[sedeActiva] || SEDES.el_tigre;
       const badge = document.getElementById("sede-activa-badge");
       if (badge) badge.textContent = `📍 ${cfgSede.nombre}`;
       document.querySelectorAll(".sede-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.sede === sedeActiva);
       });
-      const otraSede = sedeActiva === "maracay" ? SEDES.el_tigre : SEDES.maracay;
+      const otraSede = esMaracay ? SEDES.el_tigre : SEDES.maracay;
       const btnRec = document.getElementById("btn-copiar-recetas");
       if (btnRec) {
         btnRec.textContent = `📋 Traer recetas (${otraSede.nombre})`;
