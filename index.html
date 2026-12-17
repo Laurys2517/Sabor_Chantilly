@@ -2907,7 +2907,7 @@
                   <div class="acciones-venta">
                     <button class="btn btn-warn" onclick="editarVenta('${v.id}')">Editar</button>
                     ${!ok ? `<button class="btn btn-warn" onclick="abonar('${v.id}')">Abonar</button> <button class="btn btn-ok" onclick="pagar('${v.id}')">✓</button>` : ""}
-                    <button class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button>
+                    <button class="btn btn-danger" onclick="delVenta('${v.id}')">✕</button><button class="btn btn-danger" onclick="noPagoVenta('${v.id}')" title="Pasar saldo pendiente a Pérdidas">No pagó</button>
                   </div>
                 </td>
               </tr>
@@ -2944,6 +2944,43 @@
       guardar();
       render();
     };
+
+window.noPagoVenta = function(id) {
+  const v = db.ventas.find((x) => x.id === id);
+  if (!v) return;
+
+  const total = Number(v.total || 0);
+  const abonado = Number(v.abonado || 0);
+  const saldoPendiente = Math.max(0, total - abonado);
+
+  if (saldoPendiente <= 0.009) {
+    alert("Esta venta ya no tiene saldo pendiente por cobrar.");
+    return;
+  }
+
+  const confirmar = confirm(
+    `¿Pasar el saldo pendiente de ${v.cliente || "este cliente"} por ${usd(saldoPendiente)} (${bs(saldoPendiente)}) a Pérdidas?`
+  );
+  if (!confirmar) return;
+
+  if (!Array.isArray(db.perdidas)) db.perdidas = [];
+
+  db.perdidas.unshift({
+    id: "l_" + Date.now(),
+    fecha: fechaHoyIso(),
+    tipo: "No pagado",
+    prodId: v.prodId || "",
+    prodNombre: v.prodNombre || "",
+    cant: Math.max(1, Math.round(Number(v.cant || 1))),
+    monto: saldoPendiente,
+    nota: `No pagó${v.cliente ? " — " + v.cliente : ""}`
+  });
+
+  v.abonado = total;
+
+  guardar();
+  render();
+};
 
     function addIngRow(selectedId = "", qty = 1) {
       const box = document.getElementById("r-ings");
