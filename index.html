@@ -937,7 +937,7 @@
                 <thead>
                   <tr>
                     <th>Última Compra</th>
-                    <th>Cliente, Deuda Total y Compras</th>
+                    <th>Cliente y Compras</th>
                     <th>Productos</th>
                     <th>Total Und.</th>
                     <th>Total Vendido</th>
@@ -2962,16 +2962,7 @@
               `;
             }).join("");
 
-            const bloqueDeudaVisible = tieneDeuda
-              ? `
-                <div class="deuda-alerta-box">
-                  <span class="deuda-alerta-monto">🚨 DEBE: ${usd(g.deudaPendiente)} (${g.comprasPendientes} compra(s) pend.)</span>
-                  <span class="deuda-alerta-bs">${bs(g.deudaPendiente)}</span>
-                </div>
-              `
-              : `<div class="helper-note" style="color:var(--ok);font-weight:700;">✓ Sin deuda pendiente (mantenido hasta cierre de mes)</div>`;
-
-            const ultimaCompra = g.comprasOrdenadas[0];
+               const ultimaCompra = g.comprasOrdenadas[0];
 
             return `
               <tr style="${tieneDeuda ? "background:#fffcfd;" : ""}">
@@ -2981,7 +2972,7 @@
                     <span>${g.cliente}</span>
                     <span class="badge ${tieneDeuda ? "badge-danger" : "badge-ok"}">${g.compras.length} compra(s)</span>
                   </div>
-                  ${bloqueDeudaVisible}
+                  
                   <div class="compras-lista-cliente">${lineasComprasHtml}</div>
                 </td>
                 <td>${g.resumenProductos || "—"}</td>
