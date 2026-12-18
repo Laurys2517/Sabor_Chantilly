@@ -387,10 +387,10 @@
     }
 
     .carta-media img {
+      width: 100%;
+      height: 100%;
       max-width: 100%;
       max-height: 100%;
-      width: auto;
-      height: auto;
       object-fit: contain;
       object-position: center;
       border-radius: 8px;
@@ -2250,7 +2250,8 @@
       }
 
       const recQuesillo = db.recetas.find((r) => normalizarCliente(r.nombre).includes("quesillo"));
-      const recTorta = db.recetas.find((r) => normalizarCliente(r.nombre).includes("imposible") || normalizarCliente(r.nombre).includes("torta"));
+      const recTorta = db.recetas.find((r) => normalizarCliente(r.nombre).includes("imposible"));
+      const recMatilda = db.recetas.find((r) => normalizarCliente(r.nombre).includes("matilda"));
 
       const vitrina = [
         {
@@ -2264,6 +2265,13 @@
           precio: recTorta ? Number(recTorta.precio ?? cfgSede.precioImposible) : cfgSede.precioImposible,
           imgSrc: "torta-imposible.jpg",
           desc: "Quesillo cremoso sobre bizcocho húmedo de chocolate en porciones."
+        },
+        {
+          titulo: recMatilda ? recMatilda.nombre : "Torta Matilda",
+          precio: recMatilda ? Number(recMatilda.precio ?? cfgSede.precioImposible) : cfgSede.precioImposible,
+          imgSrc: "Matilda.jpg",
+          altSrcs: ["Matilda.png", "matilda.jpg", "matilda.png", "Matilda.jpeg", "matilda.jpeg", "Matilda.webp", "matilda.webp"],
+          desc: "Dulce tentación de chocolate relleno y cubierto de chocolate."
         }
       ];
 
@@ -2273,8 +2281,10 @@
             <img
               src="${item.imgSrc}"
               alt="${item.titulo}"
+              data-alts="${(item.altSrcs || []).join('|')}"
+              data-alt-idx="0"
               onload="this.nextElementSibling.style.display='none';"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              onerror="const alts=(this.dataset.alts||'').split('|').filter(Boolean); const i=Number(this.dataset.altIdx||0); if(i<alts.length){this.dataset.altIdx=String(i+1); this.src=alts[i];}else{this.style.display='none'; this.nextElementSibling.style.display='block';}"
             />
             <div class="carta-fallback">
               <strong>${item.titulo}</strong>
