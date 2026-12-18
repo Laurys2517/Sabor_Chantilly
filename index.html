@@ -911,7 +911,7 @@
           <!-- VISTA CONSOLIDADA: UNA SOLA FILA POR CLIENTE -->
           <div class="card">
             <div class="toolbar">
-              <h3 style="margin:0;">Ventas y Deudas por Cliente (1 fila por cliente)</h3>
+              <h3 style="margin:0;">Ventas y Deudas por Cliente (1 fila por cliente) <span id="ventas-contador-pill" class="badge badge-ok" style="margin-left:6px;vertical-align:middle;">0</span></h3>
               <div class="pills">
                 <button type="button" class="pill active" data-f="todas">Todas</button>
                 <button type="button" class="pill" data-f="cred">Con Deuda</button>
@@ -1708,6 +1708,7 @@
     let filtroDeudaPlat = "todas";
     let modoStat = "semana";
     let consultaCliente = "";
+    let clienteVentanaAbierta = "";
     let aplicandoRemoto = false;
     let unsubscribeSede = null;
     let autoTasaEjecutada = false;
@@ -2929,6 +2930,8 @@
         return pasaEstado && pasaCliente;
       });
 
+      const pillCont = document.getElementById("ventas-contador-pill");
+      if (pillCont) pillCont.textContent = `${grupos.length} cliente(s)`;
       document.getElementById("ventas-body").innerHTML = grupos.length
         ? grupos.map((g) => {
             const tieneDeuda = g.deudaPendiente > 0.009;
@@ -3013,7 +3016,13 @@
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="8" style="color:var(--muted);">No hay clientes en este filtro.</td></tr>`;
+        : (() => {
+            const hayEnOtrosMeses = term && agruparVentasPorCliente(db.ventas || []).some((g) => normalizarCliente(g.cliente).includes(term));
+            const msg = hayEnOtrosMeses
+              ? 'Ese cliente aparece arriba en el historial general, pero su compra no está en el mes seleccionado. Cambia el selector de mes a "Todos los meses" para verlo en la tabla.'
+              : 'No hay clientes en este filtro.';
+            return `<tr><td colspan="8" style="color:var(--muted);">${msg}</td></tr>`;
+          })();
     }
 
     window.abonar = function(id) {
