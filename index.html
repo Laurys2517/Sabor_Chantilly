@@ -2252,6 +2252,7 @@
       const recQuesillo = db.recetas.find((r) => normalizarCliente(r.nombre).includes("quesillo"));
       const recTorta = db.recetas.find((r) => normalizarCliente(r.nombre).includes("imposible"));
       const recMatilda = db.recetas.find((r) => normalizarCliente(r.nombre).includes("matilda"));
+      const recBeso = db.recetas.find((r) => normalizarCliente(r.nombre).includes("beso"));
 
       const vitrina = [
         {
@@ -2272,6 +2273,19 @@
           imgSrc: "matilda.jpg",
           altSrcs: ["Matilda.jpg", "matilda.png", "Matilda.png", "matilda.jpeg", "Matilda.jpeg", "matilda.webp", "Matilda.webp"],
           desc: "Dulce tentación de chocolate relleno y cubierto de chocolate."
+        },
+        {
+          titulo: recBeso ? recBeso.nombre : "Besos de Angel",
+          precio: recBeso ? Number(recBeso.precio ?? cfgSede.precioImposible) : cfgSede.precioImposible,
+          imgSrc: "beso-de-angel.jpg",
+          altSrcs: [
+            "beso de angel.jpg", "Beso de Angel.jpg", "Beso de angel.jpg",
+            "besos-de-angel.jpg", "besos de angel.jpg", "Besos de Angel.jpg",
+            "beso-de-angel.png", "beso de angel.png", "besos-de-angel.png",
+            "beso-de-angel.jpeg", "beso de angel.jpeg", "besos-de-angel.jpeg",
+            "beso-de-angel.webp", "beso de angel.webp", "besos-de-angel.webp"
+          ],
+          desc: "Un bocado celestial que une la suavidad de un bizcocho esponjoso, la cremosidad del quesillo y un toque irresistible de caramelo dorado."
         }
       ];
 
