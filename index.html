@@ -355,9 +355,13 @@
 
     .carta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
       margin-top: 6px;
+    }
+
+    @media (max-width: 680px) {
+      .carta-grid { grid-template-columns: 1fr; }
     }
 
     .carta-item {
@@ -369,8 +373,8 @@
 
     .carta-media {
       position: relative;
-      height: 260px;
-      padding: 10px;
+      height: 300px;
+      padding: 12px;
       background: linear-gradient(135deg, #ffe3ec, #fff6e8);
       display: flex;
       align-items: center;
@@ -2285,7 +2289,7 @@
             "beso-de-angel.jpeg", "beso de angel.jpeg", "besos-de-angel.jpeg",
             "beso-de-angel.webp", "beso de angel.webp", "besos-de-angel.webp"
           ],
-          desc: "Un bocado celestial que une la suavidad de un bizcocho esponjoso junto a la cremosidad del quesillo decorado con chantilly."
+          desc: "Un bocado celestial que une la suavidad de un bizcocho esponjoso, la cremosidad del quesillo y un toque irresistible de caramelo dorado."
         }
       ];
 
