@@ -867,6 +867,7 @@
                     <th>Producto</th>
                     <th>Producido</th>
                     <th>Vendido</th>
+                    <th>Dañado</th>
                     <th>Disponible</th>
                     <th>Estado</th>
                   </tr>
@@ -1064,6 +1065,7 @@
                 <option value="Insumo dañado">Insumo vencido / dañado</option>
                 <option value="Otro">Otro</option>
               </select>
+              <div class="helper-note" id="l-stock-rule-note" style="color:var(--ok);font-weight:700;">✓ Descuenta automáticamente del stock del producto seleccionado.</div>
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -1894,6 +1896,10 @@
       return false;
     }
 
+    function esPerdidaFisicaProducto(l) {
+      return String(l?.tipo || "").trim() === "Producto dañado" && Boolean(l?.prodId || l?.prodNombre);
+    }
+
     function calcularStockProducto(receta) {
       const producido = (db.produccion || [])
         .filter((p) => coincideProducto(receta, p.prodId, p.prodNombre))
@@ -1903,8 +1909,29 @@
         .filter((v) => coincideProducto(receta, v.prodId, v.prodNombre))
         .reduce((s, v) => s + Number(v.cant || 0), 0);
 
-      const disponible = producido - vendido;
-      return { producido, vendido, disponible };
+      const danado = (db.perdidas || [])
+        .filter((l) => esPerdidaFisicaProducto(l) && coincideProducto(receta, l.prodId, l.prodNombre))
+        .reduce((s, l) => s + Math.max(1, Math.round(Number(l.cant || 1))), 0);
+
+      const disponible = producido - vendido - danado;
+      return { producido, vendido, danado, disponible };
+    }
+
+    function actualizarReglaStockPerdida() {
+      const tipo = document.getElementById("l-tipo")?.value;
+      const prodVal = document.getElementById("l-prod")?.value;
+      const note = document.getElementById("l-stock-rule-note");
+      if (!note) return;
+      if (tipo === "Producto dañado" && prodVal) {
+        note.textContent = "✓ Descuenta automáticamente del stock del producto seleccionado.";
+        note.style.color = "var(--ok)";
+      } else if (tipo === "Producto dañado") {
+        note.textContent = "⚠️ Selecciona el producto arriba para que se descuente del stock.";
+        note.style.color = "var(--warn)";
+      } else {
+        note.textContent = "ℹ️ No descuenta del stock (solo se registra en pérdidas/finanzas).";
+        note.style.color = "var(--muted)";
+      }
     }
 
     function totalStockDisponible() {
@@ -1929,6 +1956,7 @@
       document.getElementById("l-cant").value = 1;
       document.getElementById("l-monto").value = "";
       document.getElementById("l-nota").value = "";
+      actualizarReglaStockPerdida();
       actualizarVistaPreviaPerdida();
     }
 
@@ -1951,6 +1979,7 @@
       document.getElementById("perd-form-title").textContent = "Editar Pérdida";
       document.getElementById("l-submit-btn").textContent = "Actualizar Pérdida";
       document.getElementById("l-cancel-btn").style.display = "inline-block";
+      actualizarReglaStockPerdida();
       actualizarVistaPreviaPerdida();
       document.getElementById("l-monto").focus();
     };
@@ -2289,7 +2318,7 @@
             "beso-de-angel.jpeg", "beso de angel.jpeg", "besos-de-angel.jpeg",
             "beso-de-angel.webp", "beso de angel.webp", "besos-de-angel.webp"
           ],
-          desc: "Un bocado celestial que une la suavidad de un bizcocho esponjoso, la cremosidad del quesillo y un toque irresistible de caramelo dorado."
+          desc: "Un bocado celestial que une la suavidad de un bizcocho esponjoso, la cremosidad del quesillo, decorado con chantilly."
         }
       ];
 
@@ -2449,10 +2478,13 @@
 
       tbody.innerHTML = lista.map((l) => {
         const detalle = [l.prodNombre, l.nota].filter(Boolean).join(" — ") || "—";
+        const reglaStockTag = esPerdidaFisicaProducto(l)
+          ? `<span class="sub-bs" style="color:var(--danger);font-weight:700;">Restó ${Math.max(1, Number(l.cant || 1))} und. del stock</span>`
+          : `<span class="sub-bs">No toca el stock</span>`;
         return `
           <tr>
             <td><strong>${formatearDMA(l.fecha)}</strong></td>
-            <td><span class="badge badge-danger">${l.tipo || "Pérdida"}</span></td>
+            <td><span class="badge badge-danger">${l.tipo || "Pérdida"}</span>${reglaStockTag}</td>
             <td>${detalle}</td>
             <td>${Math.max(1, Number(l.cant || 1))}</td>
             <td style="color:var(--danger);font-weight:800;">${usd(l.monto)}<span class="sub-bs">${bs(l.monto)}</span></td>
@@ -2749,7 +2781,7 @@
     function renderStock() {
       const tbody = document.getElementById("stock-body");
       if (!db.recetas.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Crea recetas primero para ver el stock por producto.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Crea recetas primero para ver el stock por producto.</td></tr>`;
         return;
       }
 
@@ -2770,6 +2802,7 @@
             <td><strong>${r.nombre}</strong></td>
             <td>${st.producido} und.</td>
             <td>${st.vendido} und.</td>
+            <td style="color:${st.danado > 0 ? "var(--danger)" : "var(--muted)"};font-weight:${st.danado > 0 ? "700" : "400"};">${st.danado} und.</td>
             <td><strong>${st.disponible} und.</strong></td>
             <td><span class="badge ${badgeClass}">${estadoTxt}</span></td>
           </tr>
@@ -3658,6 +3691,8 @@
       }
     };
 
+    document.getElementById("l-tipo").onchange = actualizarReglaStockPerdida;
+    document.getElementById("l-prod").onchange = actualizarReglaStockPerdida;
     document.getElementById("l-monto").oninput = actualizarVistaPreviaPerdida;
 
     document.getElementById("form-perdida").onsubmit = (e) => {
@@ -3931,6 +3966,7 @@
     document.getElementById("v-fecha").valueAsDate = new Date();
     document.getElementById("l-fecha").valueAsDate = new Date();
     document.getElementById("d-fecha").valueAsDate = new Date();
+    actualizarReglaStockPerdida();
     addIngRow();
     render();
     conectarEscuchaSede(sedeActiva);
